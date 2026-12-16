@@ -1,0 +1,1786 @@
+<!-- NOVA LIVE V4.1 (Auto-Sync + Male Neural Voice + Web Search + Camera) -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NOVA Live AI" />
+  <meta name="theme-color" content="#050812" />
+  <title>NOVA Live V4.1 — Ultimate Realtime Voice AI Agent</title>
+  <style>
+    :root {
+      --bg: #050812;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-2: rgba(20, 30, 52, 0.94);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --purple: #c084fc;
+      --green: #34d399;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100dvh; overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sukhumvit Set", "Noto Sans Thai", system-ui, sans-serif;
+    }
+
+    .app {
+      display: flex; flex-direction: column;
+      height: 100dvh; max-width: 780px; margin: 0 auto;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      z-index: 10; gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+      flex-shrink: 0; transition: all 0.25s;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 14px var(--green); }
+    .dot.rec { background: var(--rose); box-shadow: 0 0 14px var(--rose); }
+
+    .brand-info { min-width: 0; }
+    .brand-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
+
+    .badge {
+      padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--cyan);
+      white-space: nowrap;
+    }
+    .badge.ws { color: var(--green); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.12); }
+    .badge.sse { color: var(--indigo); border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.12); }
+
+    .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .btn-sm {
+      height: 32px; padding: 0 9px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-sm:active { transform: scale(0.95); }
+    .btn-sm.sync-ok { border-color: rgba(52,211,153,0.45); color: var(--green); }
+
+    /* Banner */
+    .banner {
+      display: none; margin: 7px 12px 0; padding: 8px 11px; border-radius: 12px;
+      background: rgba(251, 191, 36, 0.13); border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a; font-size: 11.5px; line-height: 1.45;
+    }
+    .banner.show { display: block; }
+
+    /* Core Stage */
+    .stage {
+      padding: 6px 14px 5px;
+      display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+    }
+
+    .orb-area {
+      position: relative; width: 100%; height: 110px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none;
+    }
+
+    #wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    .orb {
+      position: relative; width: 72px; height: 72px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e0f2fe 0%, #38bdf8 38%, #1d4ed8 80%, #0b132b 100%);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.55), inset 0 0 18px rgba(255,255,255,0.38);
+      display: flex; align-items: center; justify-content: center; z-index: 2;
+      transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
+    }
+    .orb::after {
+      content: ""; position: absolute; inset: -9px; border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+      animation: orbit 7s linear infinite;
+    }
+    .orb-icon { font-size: 26px; }
+
+    .st-listening .orb {
+      background: radial-gradient(circle at 30% 30%, #ffe4e6 0%, #fb7185 40%, #be123c 82%, #240711 100%);
+      box-shadow: 0 0 38px rgba(251, 113, 133, 0.78), inset 0 0 18px rgba(255,255,255,0.4);
+      transform: scale(1.08);
+    }
+    .st-thinking .orb {
+      background: radial-gradient(circle at 30% 30%, #f3e8ff 0%, #c084fc 42%, #6b21a8 82%, #180828 100%);
+      box-shadow: 0 0 38px rgba(192, 132, 252, 0.75), inset 0 0 18px rgba(255,255,255,0.38);
+      animation: breathe 1s ease-in-out infinite;
+    }
+    .st-speaking .orb {
+      background: radial-gradient(circle at 30% 30%, #d1fae5 0%, #34d399 42%, #047857 82%, #042119 100%);
+      box-shadow: 0 0 38px rgba(52, 211, 153, 0.78), inset 0 0 18px rgba(255,255,255,0.42);
+      transform: scale(1.05);
+    }
+    .st-live .orb {
+      background: radial-gradient(circle at 30% 30%, #ecfeff 0%, #22d3ee 35%, #10b981 75%, #064e3b 100%);
+      box-shadow: 0 0 42px rgba(34, 211, 238, 0.8), inset 0 0 20px rgba(255,255,255,0.45);
+      transform: scale(1.07);
+    }
+
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes breathe { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.1); } }
+
+    .hud-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+      margin-top: 2px;
+    }
+    .status-pill {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--cyan);
+    }
+    .st-listening .status-pill { color: var(--rose); border-color: rgba(251,113,133,0.45); }
+    .st-thinking .status-pill { color: var(--purple); border-color: rgba(192,132,252,0.45); }
+    .st-speaking .status-pill, .st-live .status-pill { color: var(--green); border-color: rgba(52,211,153,0.45); }
+
+    .latency-pill {
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .subtitle {
+      width: 100%; min-height: 20px; max-height: 38px; overflow: hidden;
+      text-align: center; font-size: 12px; color: var(--muted);
+      margin-top: 4px; padding: 0 6px; line-height: 1.38;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 5px; padding: 0 12px 6px; flex-shrink: 0;
+    }
+    .tab {
+      height: 31px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15,23,42,0.52); color: var(--muted);
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .tab.active {
+      background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: var(--text);
+    }
+    .cnt {
+      font-size: 10px; padding: 0 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); color: var(--cyan);
+    }
+
+    /* Panels */
+    .box {
+      flex: 1; min-height: 0; margin: 0 12px;
+      border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .panel {
+      display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 11px;
+    }
+    .panel.active { display: flex; flex-direction: column; gap: 9px; }
+
+    /* Chat */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; flex-shrink: 0; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      color: #cbd5e1; font-size: 12px; cursor: pointer;
+    }
+    .chip:active { background: rgba(56,189,248,0.22); }
+
+    .msg {
+      max-width: 88%; padding: 9px 12px; border-radius: 15px;
+      font-size: 14px; line-height: 1.48; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end; background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg.agent {
+      align-self: flex-start; background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px;
+    }
+    .msg-img {
+      max-width: 190px; max-height: 180px; border-radius: 10px;
+      margin-bottom: 6px; display: block; object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .msg-foot {
+      margin-top: 5px; font-size: 10px; opacity: 0.7;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mini-link { background: none; border: none; color: var(--cyan); font-size: 11px; padding: 0; cursor: pointer; }
+
+    .shortcut-card {
+      margin-top: 7px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+      color: #e0f2fe; text-decoration: none; font-weight: 600;
+    }
+
+    /* Trace, Memory, Tasks */
+    .item-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 9px 11px; border-radius: 12px;
+      background: rgba(15,23,42,0.68); border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .t-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: var(--cyan); }
+    .t-dot.done { background: var(--green); }
+    .t-dot.run { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .t-dot.err { background: var(--rose); }
+    .item-body { flex: 1; min-width: 0; }
+    .item-head { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+    .item-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; line-height: 1.4; word-break: break-word; }
+    .del-btn { background: none; border: none; color: var(--rose); font-size: 15px; cursor: pointer; padding: 0 4px; }
+    .done-txt { text-decoration: line-through; color: var(--muted); }
+    .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 22px 10px; line-height: 1.55; }
+
+    /* Dock */
+    .dock { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+    .v-bar { display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      height: 38px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill-btn.on { border-color: rgba(52,211,153,0.5); background: rgba(52,211,153,0.14); color: var(--green); }
+    .pill-btn.web-on { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.16); color: var(--cyan); }
+
+    .mic {
+      flex: 1; height: 44px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+    }
+    .mic:active { transform: scale(0.97); }
+    .mic.rec { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 6px 22px rgba(244,63,94,0.45); }
+    .mic.live { background: linear-gradient(135deg, #10b981, #0d9488); box-shadow: 0 6px 22px rgba(16,185,129,0.45); }
+
+    .img-preview-bar {
+      display: none; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 10px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3);
+      font-size: 12px; color: #e0f2fe;
+    }
+    .img-preview-bar.show { display: flex; }
+    .img-preview-bar img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; }
+
+    .in-row { display: flex; gap: 6px; align-items: center; }
+    .cam-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 17px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .txt-in {
+      flex: 1; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 0 12px;
+      font-size: 16px; outline: none; min-width: 0;
+    }
+    .txt-in:focus { border-color: var(--cyan); }
+    .send {
+      height: 40px; padding: 0 14px; border-radius: 12px; border: none;
+      background: var(--cyan); color: #051322; font-size: 14px; font-weight: 700; cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.78);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 680px; max-height: 91dvh;
+      background: #0a1120; border-top-left-radius: 22px; border-top-right-radius: 22px;
+      border: 1px solid var(--border); padding: 16px 16px calc(18px + var(--safe-bottom));
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+    .sheet-title { font-size: 16px; font-weight: 700; }
+    .fld { display: flex; flex-direction: column; gap: 5px; }
+    .fld label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .fld input, .fld select, .fld textarea {
+      width: 100%; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(15,23,42,0.92); color: var(--text); padding: 10px 12px;
+      font-size: 16px; font-family: inherit; outline: none;
+    }
+    .fld textarea { min-height: 76px; resize: vertical; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .gist-box {
+      padding: 11px; border-radius: 13px;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .voice-box {
+      padding: 11px; border-radius: 13px;
+      background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.28);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chk-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); }
+    .save {
+      height: 44px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .sub-btn {
+      height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app st-idle" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" id="topDot"></span>
+        <div class="brand-info">
+          <div class="brand-title" id="hdrName">NOVA Live V4.1</div>
+          <div class="brand-sub">
+            <span class="badge" id="hdrMode">Local Mode</span>
+            <span id="hdrVoiceTag">🎙️ Neural ชาย</span>
+            <span id="hdrSync"></span>
+          </div>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button class="btn-sm" id="btnSync" title="ดึงลิงก์ Colab ล่าสุด">🔄 ซิงค์</button>
+        <button class="btn-sm" id="btnClear">ล้าง</button>
+        <button class="btn-sm" id="btnCfg">⚙️ ตั้งค่า</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner"></div>
+
+    <section class="stage">
+      <div class="orb-area" id="orbTap">
+        <canvas id="wave"></canvas>
+        <div class="orb"><span class="orb-icon" id="orbIcon">🎙️</span></div>
+      </div>
+      <div class="hud-row">
+        <span class="status-pill" id="statusPill">IDLE • พร้อมรับคำสั่ง</span>
+        <span class="latency-pill" id="latencyPill">TTFB: --</span>
+      </div>
+      <div class="subtitle" id="subtitle">แตะวงกลมหรือปุ่มไมค์เพื่อคุยเสียงผู้ชายแบบเรียลไทม์</div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat">💬 แชท <span class="cnt" id="cChat">0</span></button>
+      <button class="tab" data-tab="trace">⚡ ระบบ <span class="cnt" id="cTrace">0</span></button>
+      <button class="tab" data-tab="mem">🧠 ความจำ <span class="cnt" id="cMem">0</span></button>
+      <button class="tab" data-tab="tasks">📝 งาน <span class="cnt" id="cTask">0</span></button>
+    </nav>
+
+    <main class="box">
+      <div class="panel active" id="p-chat">
+        <div class="chips" id="quickChips">
+          <button class="chip" data-q="สวัสดี แนะนำตัวสั้นๆ หน่อย">👋 แนะนำตัว</button>
+          <button class="chip" data-q="ราคาทองวันนี้เท่าไหร่">🌐 เช็กข่าวสด</button>
+          <button class="chip" data-q="จำไว้ว่าฉันชอบคุยแบบตรงไปตรงมา">🧠 สอนให้จำ</button>
+          <button class="chip" data-q="จดโน้ต เช็กงานสำคัญพรุ่งนี้เช้า">📝 จดงาน</button>
+        </div>
+        <div id="chatList" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+
+      <div class="panel" id="p-trace">
+        <div class="empty">ยังไม่มีบันทึกการประมวลผล</div>
+      </div>
+
+      <div class="panel" id="p-mem">
+        <div class="empty">ยังไม่มีความจำระยะยาวในเครื่อง<br>ลองพูดว่า "จำไว้ว่าฉัน..." เพื่อให้ Agent บันทึกข้อมูลส่วนตัวของคุณ</div>
+      </div>
+
+      <div class="panel" id="p-tasks">
+        <div class="empty">ยังไม่มีรายการงาน<br>ลองพูดว่า "จดโน้ต..." เพื่อเพิ่มงานอัตโนมัติ</div>
+      </div>
+    </main>
+
+    <footer class="dock">
+      <div class="v-bar">
+        <button class="pill-btn" id="btnWeb">🌐 เว็บ: ปิด</button>
+        <button class="mic" id="btnMic">🎙️ แตะเพื่อพูด</button>
+        <button class="pill-btn" id="btnLoop">🔄 ต่อเนื่อง</button>
+        <button class="pill-btn on" id="btnTts">🔊</button>
+      </div>
+
+      <div class="img-preview-bar" id="imgBar">
+        <img id="imgThumb" alt="preview" />
+        <span style="flex:1;">แนบรูปภาพพร้อมส่งแล้ว</span>
+        <button class="del-btn" id="btnClrImg">✕</button>
+      </div>
+
+      <div class="in-row">
+        <input type="file" id="imgInput" accept="image/*" style="display:none;" />
+        <button class="cam-btn" id="btnCam" title="ถ่ายรูปหรือเลือกรูป">📷</button>
+        <input class="txt-in" id="txtIn" type="text" placeholder="พิมพ์สั่งงาน หรือคุยตรงนี้..." autocomplete="off" />
+        <button class="send" id="btnSend">ส่ง</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">⚙️ ตั้งค่า NOVA V4.1 Ultimate</div>
+        <button class="btn-sm" id="btnClose">ปิด</button>
+      </div>
+
+      <div class="gist-box">
+        <div class="fld">
+          <label>🔗 Auto-Sync ลิงก์ Colab จาก GitHub Gist (ใส่ครั้งเดียวใช้ยาว)</label>
+          <input type="text" id="fGist" placeholder="วางลิงก์ Gist หรือรหัส Gist ID" autocomplete="off" />
+          <div class="hint">ทุกครั้งที่กดรัน Colab รอบใหม่ แอปจะดึงลิงก์ใหม่มาเชื่อมต่อเองอัตโนมัติทันที</div>
+        </div>
+      </div>
+
+      <div class="voice-box">
+        <div class="fld">
+          <label>🗣️ ระบบเสียงพูดผู้ชาย (Voice Output Engine)</label>
+          <select id="fTtsEngine">
+            <option value="colab_neural">🎙️ เสียงผู้ชาย Neural สมจริงผ่าน Colab (แนะนำ • th-TH-NiwatNeural)</option>
+            <option value="ios_local">📱 เสียงในเครื่อง iPhone (เร็วสุด • ใช้ได้แม้ไม่มี Colab)</option>
+          </select>
+        </div>
+
+        <div class="fld" id="wNeuralVoice">
+          <label>เลือกเสียง Neural ผู้ชาย (Colab edge-tts)</label>
+          <select id="fNeuralVoice">
+            <option value="th-TH-NiwatNeural">นิวัฒน์ — ชายไทยสุภาพ นุ่มลึก (แนะนำ)</option>
+            <option value="en-US-AndrewNeural">Andrew — ชายอังกฤษธรรมชาติ</option>
+            <option value="en-US-GuyNeural">Guy — ชายอังกฤษเข้มขรึม</option>
+            <option value="th-TH-PremwadeeNeural">เปรมวดี — หญิงไทยธรรมชาติ</option>
+          </select>
+        </div>
+
+        <div class="fld" id="wIosVoice" style="display:none;">
+          <label>เลือกเสียงในเครื่อง iPhone (แนะนำ Narin / Pattara)</label>
+          <select id="fVoice"></select>
+        </div>
+
+        <div class="row-2">
+          <div class="fld">
+            <label>ความเร็วพูด: <span id="vRate">1.08</span>x</label>
+            <input type="range" id="fRate" min="0.75" max="1.45" step="0.05" value="1.08" />
+          </div>
+          <div class="fld">
+            <label>ความทุ้ม (Pitch): <span id="vPitch">0.92</span></label>
+            <input type="range" id="fPitch" min="0.70" max="1.20" step="0.05" value="0.92" />
+          </div>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>สมองของ AI (AI Engine)</label>
+        <select id="fEngine">
+          <option value="openai_sse">🌐 Colab Ollama Uncensored / OpenRouter Streaming</option>
+          <option value="gemini_sse">⚡ Google Gemini Fast Streaming</option>
+          <option value="gemini_live">🎙️ Gemini Live Audio WebSocket</option>
+          <option value="local">📱 Offline Local Mode</option>
+        </select>
+      </div>
+
+      <div class="fld" id="wKey">
+        <label>API Key</label>
+        <input type="password" id="fKey" placeholder="ollama-uncensored หรือ Gemini/OpenRouter Key" autocomplete="off" />
+      </div>
+
+      <div class="fld" id="wEndpoint">
+        <label>Endpoint URL (ซิงค์อัตโนมัติจาก Gist)</label>
+        <input type="text" id="fEndpoint" placeholder="https://xxxx.trycloudflare.com/v1/chat/completions" />
+      </div>
+
+      <div class="fld" id="wModel">
+        <label>ชื่อโมเดล (Model ID)</label>
+        <input type="text" id="fModel" placeholder="huihui_ai/qwen3-abliterated:8b" />
+        <label class="chk-row" style="margin-top:4px;">
+          <input type="checkbox" id="fNoThink" checked />
+          <span>โหมดตอบไว Qwen3 (ตัด <code>&lt;think&gt;</code> และใส่ <code>/no_think</code> อัตโนมัติ)</span>
+        </label>
+      </div>
+
+      <div class="fld" id="wWsVer" style="display:none;">
+        <label>Live API Version & เสียงพูด Live</label>
+        <div class="row-2">
+          <select id="fWsVer">
+            <option value="v1beta">v1beta</option>
+            <option value="v1alpha">v1alpha</option>
+          </select>
+          <select id="fLiveVoice">
+            <option value="Fenrir">Fenrir (ชายทุ้ม)</option>
+            <option value="Charon">Charon (ชายสุขุม)</option>
+            <option value="Puck">Puck (ชายวัยรุ่น)</option>
+            <option value="Aoede">Aoede</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fld">
+          <label>ชื่อ Agent</label>
+          <input type="text" id="fName" placeholder="NOVA" />
+        </div>
+        <div class="fld">
+          <label>ภาษาไมโครโฟน</label>
+          <select id="fLang">
+            <option value="th-TH">ไทย (th-TH)</option>
+            <option value="en-US">English (en-US)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>บุคลิกและ System Prompt</label>
+        <textarea id="fPrompt"></textarea>
+      </div>
+
+      <div class="row-2">
+        <button class="sub-btn" id="btnExport" type="button">💾 สำรองความจำ (.json)</button>
+        <button class="sub-btn" id="btnImport" type="button">📂 กู้คืนความจำ</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <button class="save" id="btnSave">บันทึกและซิงค์ทันที</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const KEY = "nova_realtime_ios_v4";
+      const DEFAULT_PROMPT =
+        "คุณคือ NOVA ผู้ช่วย AI ส่วนตัวเพศชายที่ฝังอยู่ใน iPhone ของผู้ใช้ ตอบตรงประเด็น ฉลาด สุขุม กระชับ เป็นธรรมชาติเหมือนผู้ชายคุยโต้ตอบผ่านเสียง หลีกเลี่ยงการใช้สัญลักษณ์มาร์กดาวน์ยาวๆ " +
+        "ความสามารถพิเศษ (ใส่แท็กไว้ท้ายคำตอบเมื่อจำเป็น): " +
+        "1) หากผู้ใช้บอกให้จำข้อมูลส่วนตัว/ความชอบ ให้ใส่ [REMEMBER: สิ่งที่ต้องจำ] " +
+        "2) หากสั่งจดงาน/โน้ต ให้ใส่ [ADD_TASK: รายละเอียดงาน] " +
+        "3) หากสั่งรันชอร์ตคัตบน iPhone ให้ใส่ [RUN_SHORTCUT: ชื่อชอร์ตคัต]";
+
+      const defaults = {
+        gistId: "",
+        engine: "openai_sse",
+        apiKey: "ollama-uncensored",
+        endpoint: "",
+        model: "huihui_ai/qwen3-abliterated:8b",
+        noThink: true,
+        ttsEngine: "colab_neural",
+        neuralVoice: "th-TH-NiwatNeural",
+        wsVer: "v1beta",
+        liveVoice: "Fenrir",
+        name: "NOVA",
+        prompt: DEFAULT_PROMPT,
+        lang: "th-TH",
+        voiceURI: "",
+        rate: 1.08,
+        pitch: 0.92,
+        webSearch: false,
+        loop: true,
+        tts: true,
+        memory: [],
+        tasks: [],
+        history: []
+      };
+
+      let cfg = loadCfg();
+      let state = "idle";
+      let traces = [];
+      let recognition = null;
+      let isRec = false;
+      let energy = 0.14;
+      let pendingImageDataUrl = null;
+
+      // Audio / TTS Queue (iOS Safari Safe Web Audio API + SpeechSynthesis fallback)
+      let playbackCtx = null;
+      let activeAudioSrc = null;
+      let speechQueue = [];
+      let isSpeakingQueue = false;
+      let streamDoneForTts = true;
+      let ttsAbortGen = 0;
+
+      // Live WebSocket Audio state
+      let ws = null, liveAudioCtx = null, liveStream = null, liveProcessor = null, liveSource = null;
+      let nextPlayTime = 0, activeSources = [];
+
+      const $ = id => document.getElementById(id);
+      const app = $("app"), topDot = $("topDot"), hdrName = $("hdrName"), hdrMode = $("hdrMode"), hdrVoiceTag = $("hdrVoiceTag"), hdrSync = $("hdrSync");
+      const banner = $("banner"), orbIcon = $("orbIcon"), statusPill = $("statusPill"), latencyPill = $("latencyPill"), subtitle = $("subtitle");
+      const chatList = $("chatList"), pTrace = $("p-trace"), pMem = $("p-mem"), pTasks = $("p-tasks");
+      const btnMic = $("btnMic"), btnWeb = $("btnWeb"), btnLoop = $("btnLoop"), btnTts = $("btnTts"), btnSync = $("btnSync"), txtIn = $("txtIn"), modal = $("modal");
+
+      function loadCfg() {
+        try {
+          const s = localStorage.getItem(KEY);
+          if (s) return { ...defaults, ...JSON.parse(s) };
+          for (const old of ["nova_realtime_ios_v3", "nova_realtime_ios_v2", "nova_voice_agent_ios_v1"]) {
+            const raw = localStorage.getItem(old);
+            if (raw) {
+              const p = JSON.parse(raw);
+              return { ...defaults, memory: p.memory || [], tasks: p.tasks || [], gistId: p.gistId || "", name: p.name || "NOVA" };
+            }
+          }
+          return { ...defaults };
+        } catch { return { ...defaults }; }
+      }
+
+      function saveCfg() {
+        try {
+          const slimHist = cfg.history.slice(-24).map(m => ({ ...m, image: undefined }));
+          localStorage.setItem(KEY, JSON.stringify({ ...cfg, history: slimHist }));
+        } catch {}
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function extractGistId(input) {
+        const clean = (input || "").trim();
+        const m = clean.match(/([a-f0-9]{20,40})/i);
+        return m ? m[1] : clean;
+      }
+
+      function getColabBaseUrl() {
+        const ep = (cfg.endpoint || "").trim();
+        if (!ep) return "";
+        try {
+          const u = new URL(ep);
+          return u.origin;
+        } catch { return ""; }
+      }
+
+      // ===== AUTO-SYNC COLAB URL FROM GITHUB GIST =====
+      async function syncFromGist(silent = false) {
+        const gid = extractGistId(cfg.gistId);
+        if (!gid) {
+          if (!silent) {
+            setState("idle", "กรุณาใส่ Gist ID ในเมนู ⚙️ ตั้งค่า ก่อนกดซิงค์");
+            openSettings();
+          }
+          return false;
+        }
+
+        btnSync.textContent = "⏳";
+        const tr = addTrace("Gist Auto-Sync", `ดึงลิงก์ Colab จาก Gist (${gid.slice(0, 8)}...)`, "run");
+
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gid)}?t=${Date.now()}`, {
+            cache: "no-store",
+            headers: { "Accept": "application/vnd.github+json" }
+          });
+          if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+          const data = await res.json();
+          const files = data.files || {};
+          const fileObj = files["nova_endpoint.json"] || Object.values(files)[0];
+          if (!fileObj || !fileObj.content) throw new Error("ไม่พบไฟล์ nova_endpoint.json ใน Gist");
+
+          const parsed = JSON.parse(fileObj.content);
+          if (!parsed.endpoint) throw new Error("ยังไม่มีลิงก์ endpoint ใน Gist (กรุณากด Play ใน Colab ก่อน)");
+
+          cfg.endpoint = parsed.endpoint.trim();
+          if (parsed.model) cfg.model = parsed.model.trim();
+          if (cfg.engine === "local") cfg.engine = "openai_sse";
+          if (!cfg.apiKey) cfg.apiKey = "ollama-uncensored";
+          saveCfg();
+          syncHeader();
+
+          const stamp = parsed.updated_at || nowHM();
+          hdrSync.textContent = `• ${stamp}`;
+          btnSync.classList.add("sync-ok");
+          btnSync.textContent = "🔄 ซิงค์";
+          updTrace(tr, `ซิงค์สำเร็จ: ${cfg.endpoint} (${cfg.model})`, "done");
+          if (!silent) setState("idle", `✅ ซิงค์ลิงก์ Colab ล่าสุดแล้ว (${stamp})`);
+          return true;
+        } catch (err) {
+          btnSync.classList.remove("sync-ok");
+          btnSync.textContent = "🔄 ซิงค์";
+          updTrace(tr, `ซิงค์ไม่สำเร็จ: ${err.message}`, "err");
+          if (!silent) setState("idle", `ซิงค์ไม่สำเร็จ: ${err.message}`);
+          return false;
+        }
+      }
+
+      function checkEnv() {
+        const isFile = location.protocol === "file:";
+        const isSec = window.isSecureContext || ["localhost", "127.0.0.1"].includes(location.hostname);
+        if (isFile || !isSec) {
+          banner.innerHTML = "⚠️ เปิดผ่าน https:// (GitHub Pages) หรือ http://localhost เท่านั้นเพื่อให้ iPhone ใช้ไมโครโฟนได้";
+          banner.classList.add("show");
+        }
+      }
+
+      function setState(next, sub) {
+        state = next;
+        app.className = "app st-" + next;
+        topDot.className = "dot" + (next === "live" || next === "speaking" ? " live" : next === "listening" ? " rec" : "");
+
+        const map = {
+          idle: ["IDLE • พร้อมรับคำสั่ง", "🎙️", cfg.engine === "gemini_live" ? "🎙️ เชื่อม Live" : "🎙️ แตะเพื่อพูด"],
+          listening: ["LISTENING • กำลังฟัง...", "🔴", "⏹ หยุดฟัง"],
+          thinking: ["STREAMING • กำลังตอบสด...", "⚡", "⏹ ยกเลิก"],
+          speaking: ["SPEAKING • กำลังพูด...", "🔊", "⏹ แทรก / หยุด"],
+          live: ["LIVE AUDIO • คุยสดสองทาง", "🟢", "⏹ วางสาย"]
+        };
+        const [pill, icon, micTxt] = map[next];
+        statusPill.textContent = pill;
+        orbIcon.textContent = icon;
+        btnMic.textContent = micTxt;
+        btnMic.className = "mic" + (next === "listening" ? " rec" : (next === "live" || next === "speaking") ? " live" : "");
+        if (sub !== undefined) subtitle.textContent = sub;
+      }
+
+      // ===== UNLOCK iOS SAFARI AUDIO ON USER TAP =====
+      function unlockAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!playbackCtx && AC) playbackCtx = new AC();
+          if (playbackCtx && playbackCtx.state === "suspended") playbackCtx.resume();
+          if ("speechSynthesis" in window && !window.__novaSsuUnlocked) {
+            const u = new SpeechSynthesisUtterance("");
+            u.volume = 0;
+            speechSynthesis.speak(u);
+            speechSynthesis.cancel();
+            window.__novaSsuUnlocked = true;
+          }
+        } catch {}
+      }
+
+      function addTrace(title, detail, st = "done") {
+        const ts = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        const item = { title, detail, st, ts };
+        traces.unshift(item);
+        if (traces.length > 50) traces.pop();
+        renderTraces();
+        return item;
+      }
+
+      function updTrace(item, detail, st) {
+        if (!item) return;
+        if (detail !== undefined) item.detail = detail;
+        if (st !== undefined) item.st = st;
+        renderTraces();
+      }
+
+      function renderTraces() {
+        $("cTrace").textContent = traces.length;
+        if (!traces.length) { pTrace.innerHTML = `<div class="empty">ยังไม่มีบันทึกการประมวลผล</div>`; return; }
+        pTrace.innerHTML = traces.map(t => `
+          <div class="item-row">
+            <span class="t-dot ${t.st}"></span>
+            <div class="item-body">
+              <div class="item-head"><span>${esc(t.title)}</span><span style="color:var(--muted);font-weight:500;font-size:11px">${t.ts}</span></div>
+              <div class="item-sub">${esc(t.detail)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderMemory() {
+        $("cMem").textContent = cfg.memory.length;
+        if (!cfg.memory.length) {
+          pMem.innerHTML = `<div class="empty">ยังไม่มีความจำระยะยาวในเครื่อง<br>ลองพูดว่า "จำไว้ว่าฉัน..." เพื่อให้ Agent บันทึกข้อมูลส่วนตัวของคุณ</div>`;
+          return;
+        }
+        pMem.innerHTML = "";
+        cfg.memory.forEach((m, i) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `<span class="t-dot done"></span><div class="item-body"><div class="item-head"><span>ความจำ #${cfg.memory.length - i}</span></div><div class="item-sub" style="color:var(--text)">${esc(m.text)}</div></div>`;
+          const del = document.createElement("button");
+          del.className = "del-btn"; del.textContent = "✕";
+          del.onclick = () => { cfg.memory.splice(i, 1); saveCfg(); renderMemory(); };
+          row.appendChild(del);
+          pMem.appendChild(row);
+        });
+      }
+
+      function renderTasks() {
+        $("cTask").textContent = cfg.tasks.length;
+        if (!cfg.tasks.length) {
+          pTasks.innerHTML = `<div class="empty">ยังไม่มีรายการงาน<br>ลองพูดว่า "จดโน้ต..." เพื่อเพิ่มงานอัตโนมัติ</div>`;
+          return;
+        }
+        pTasks.innerHTML = "";
+        cfg.tasks.forEach((t, i) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          const cb = document.createElement("input");
+          cb.type = "checkbox"; cb.checked = !!t.done;
+          cb.onchange = () => { cfg.tasks[i].done = cb.checked; saveCfg(); renderTasks(); };
+          const body = document.createElement("div");
+          body.className = "item-body" + (t.done ? " done-txt" : "");
+          body.textContent = t.text;
+          const del = document.createElement("button");
+          del.className = "del-btn"; del.textContent = "✕";
+          del.onclick = () => { cfg.tasks.splice(i, 1); saveCfg(); renderTasks(); };
+          row.append(cb, body, del);
+          pTasks.appendChild(row);
+        });
+      }
+
+      function renderChat() {
+        $("cChat").textContent = cfg.history.length;
+        chatList.innerHTML = "";
+        if (!cfg.history.length) {
+          const w = document.createElement("div");
+          w.className = "msg agent";
+          w.innerHTML = `สวัสดีครับ ผมคือ <strong>${esc(cfg.name)} V4.1</strong> ระบบเสียงผู้ชาย + ซิงค์ Colab อัตโนมัติ + ค้นเว็บสดพร้อมใช้งานแล้วครับ\n\n• แตะ <strong>⚙️ ตั้งค่า</strong> เพื่อใส่รหัส GitHub Gist ครั้งเดียว\n• เปิดปุ่ม <strong>🌐 เว็บ</strong> ด้านล่างเมื่ออยากให้ผมค้นข่าวหรือข้อมูลล่าสุดจากอินเทอร์เน็ต`;
+          chatList.appendChild(w);
+          return;
+        }
+        cfg.history.forEach(m => {
+          const el = document.createElement("div");
+          el.className = "msg " + (m.role === "user" ? "user" : "agent");
+          if (m.image) {
+            const im = document.createElement("img");
+            im.className = "msg-img"; im.src = m.image;
+            el.appendChild(im);
+          }
+          const txt = document.createElement("div");
+          txt.textContent = m.text;
+          el.appendChild(txt);
+
+          if (m.shortcut) {
+            const a = document.createElement("a");
+            a.className = "shortcut-card";
+            a.href = `shortcuts://run-shortcut?name=${encodeURIComponent(m.shortcut)}`;
+            a.textContent = `⚡ แตะเพื่อรัน iOS Shortcut: ${m.shortcut}`;
+            el.appendChild(a);
+          }
+
+          const ft = document.createElement("div");
+          ft.className = "msg-foot";
+          ft.innerHTML = `<span>${m.time || ""}</span>`;
+          if (m.role === "agent" && m.text) {
+            const b = document.createElement("button");
+            b.className = "mini-link"; b.textContent = "🔊 ฟังซ้ำ";
+            b.onclick = () => { unlockAudio(); stopAllSpeech(); queueSpeechChunk(m.text); streamDoneForTts = true; pumpSpeechQueue(false); };
+            ft.appendChild(b);
+          }
+          el.appendChild(ft);
+          chatList.appendChild(el);
+        });
+        const pc = $("p-chat");
+        pc.scrollTop = pc.scrollHeight;
+      }
+
+      function syncHeader() {
+        hdrName.textContent = `${cfg.name} Live V4.1`;
+        const hasKey = cfg.apiKey.trim().length > 3;
+        if (cfg.engine === "gemini_live" && hasKey) {
+          hdrMode.textContent = "Live Audio"; hdrMode.className = "badge ws";
+        } else if (cfg.engine === "openai_sse" && cfg.endpoint.trim()) {
+          hdrMode.textContent = cfg.endpoint.includes("trycloudflare") ? "Colab AI" : "Cloud AI";
+          hdrMode.className = "badge ws";
+        } else if (cfg.engine === "gemini_sse" && hasKey) {
+          hdrMode.textContent = "Gemini Stream"; hdrMode.className = "badge sse";
+        } else {
+          hdrMode.textContent = "Local Mode"; hdrMode.className = "badge";
+        }
+        hdrVoiceTag.textContent = cfg.ttsEngine === "colab_neural" ? "🎙️ Neural ชาย" : "📱 iOS Voice";
+        btnWeb.classList.toggle("web-on", !!cfg.webSearch);
+        btnWeb.textContent = cfg.webSearch ? "🌐 เว็บ: เปิด" : "🌐 เว็บ: ปิด";
+        btnLoop.classList.toggle("on", !!cfg.loop);
+        btnTts.classList.toggle("on", !!cfg.tts);
+        btnTts.textContent = cfg.tts ? "🔊" : "🔇";
+        if (state === "idle") setState("idle");
+      }
+
+      // ===== NEURAL MALE VOICE (COLAB EDGE-TTS) + iOS FALLBACK =====
+      function stripThinkAndTags(s) {
+        return s
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/<think>[\s\S]*$/gi, "")
+          .replace(/\[(REMEMBER|ADD_TASK|RUN_SHORTCUT):[^\]]*\]/gi, "");
+      }
+
+      function cleanSpeech(s) {
+        return stripThinkAndTags(s)
+          .replace(/```[\s\S]*?```/g, " โค้ด ")
+          .replace(/[*_`#>~]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function getIosVoice() {
+        const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+        if (!vs.length) return null;
+        if (cfg.voiceURI) {
+          const exact = vs.find(v => v.voiceURI === cfg.voiceURI);
+          if (exact) return exact;
+        }
+        const pre = cfg.lang.slice(0, 2).toLowerCase();
+        const langVoices = vs.filter(v => v.lang.toLowerCase().startsWith(pre));
+        const maleHit = langVoices.find(v => /narin|pattara|niwat|daniel|alex|aaron|fred|male/i.test(v.name) && !/kanya/i.test(v.name));
+        return maleHit || langVoices[0] || vs[0];
+      }
+
+      function stopAllSpeech() {
+        ttsAbortGen++;
+        speechQueue = [];
+        isSpeakingQueue = false;
+        streamDoneForTts = true;
+        if (activeAudioSrc) {
+          try { activeAudioSrc.stop(); } catch {}
+          activeAudioSrc = null;
+        }
+        if ("speechSynthesis" in window) {
+          try { speechSynthesis.cancel(); } catch {}
+        }
+      }
+
+      function queueSpeechChunk(raw) {
+        if (!cfg.tts) return;
+        const c = cleanSpeech(raw);
+        if (!c) return;
+        speechQueue.push(c);
+        if (!isSpeakingQueue) pumpSpeechQueue(cfg.loop);
+      }
+
+      function playLocalUtterance(seg) {
+        return new Promise((resolve) => {
+          if (!("speechSynthesis" in window)) return resolve();
+          const u = new SpeechSynthesisUtterance(seg);
+          u.lang = cfg.lang;
+          u.rate = Number(cfg.rate) || 1.08;
+          u.pitch = Number(cfg.pitch) || 0.92;
+          const v = getIosVoice();
+          if (v) u.voice = v;
+          u.onstart = () => { energy = 0.85; };
+          u.onend = () => { energy = 0.2; resolve(); };
+          u.onerror = () => { energy = 0.2; resolve(); };
+          speechSynthesis.speak(u);
+        });
+      }
+
+      async function playColabNeuralTTS(seg, myGen) {
+        const base = getColabBaseUrl();
+        if (!base || cfg.ttsEngine !== "colab_neural") {
+          return playLocalUtterance(seg);
+        }
+        try {
+          const ratePct = Math.round(((Number(cfg.rate) || 1.08) - 1) * 100);
+          const rateStr = (ratePct >= 0 ? "+" : "") + ratePct + "%";
+          const pitchHz = Math.round(((Number(cfg.pitch) || 0.92) - 1) * 30);
+          const pitchStr = (pitchHz >= 0 ? "+" : "") + pitchHz + "Hz";
+
+          const res = await fetch(`${base}/api/tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: seg,
+              voice: cfg.neuralVoice || "th-TH-NiwatNeural",
+              rate: rateStr,
+              pitch: pitchStr
+            })
+          });
+          if (!res.ok || myGen !== ttsAbortGen) throw new Error("TTS HTTP " + res.status);
+          const arrBuf = await res.arrayBuffer();
+          if (myGen !== ttsAbortGen) return;
+
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!playbackCtx && AC) playbackCtx = new AC();
+          if (playbackCtx.state === "suspended") await playbackCtx.resume();
+          const audioBuf = await playbackCtx.decodeAudioData(arrBuf.slice(0));
+          if (myGen !== ttsAbortGen) return;
+
+          await new Promise((resolve) => {
+            const src = playbackCtx.createBufferSource();
+            src.buffer = audioBuf;
+            src.connect(playbackCtx.destination);
+            activeAudioSrc = src;
+            energy = 0.88;
+            src.onended = () => {
+              if (activeAudioSrc === src) activeAudioSrc = null;
+              energy = 0.2;
+              resolve();
+            };
+            src.start(0);
+          });
+        } catch {
+          if (myGen === ttsAbortGen) {
+            await playLocalUtterance(seg);
+          }
+        }
+      }
+
+      async function pumpSpeechQueue(autoLoop) {
+        if (isSpeakingQueue) return;
+        isSpeakingQueue = true;
+        const myGen = ttsAbortGen;
+
+        while (speechQueue.length && myGen === ttsAbortGen) {
+          const seg = speechQueue.shift();
+          if (state !== "live") setState("speaking", seg.slice(0, 95) + (seg.length > 95 ? "..." : ""));
+          await playColabNeuralTTS(seg, myGen);
+        }
+
+        if (myGen !== ttsAbortGen) return;
+        isSpeakingQueue = false;
+
+        if (streamDoneForTts && state === "speaking") {
+          if (autoLoop && cfg.loop && cfg.engine !== "gemini_live") {
+            setState("idle", "โหมดคุยต่อเนื่อง: เปิดไมค์อัตโนมัติ...");
+            setTimeout(() => { if (state === "idle") startSTT(); }, 350);
+          } else {
+            setState("idle", "พร้อมรับคำสั่งถัดไป");
+          }
+        }
+      }
+
+      // ===== SYSTEM CONTEXT BUILDER =====
+      function buildSystemPrompt() {
+        const now = new Date().toLocaleString("th-TH", { dateStyle: "full", timeStyle: "short" });
+        const mems = cfg.memory.length ? cfg.memory.slice(0, 12).map(m => `- ${m.text}`).join("\n") : "- ยังไม่มี";
+        const tks = cfg.tasks.length ? cfg.tasks.slice(0, 8).map(t => `- [${t.done ? "เสร็จ" : "ค้าง"}] ${t.text}`).join("\n") : "- ยังไม่มี";
+        const noThinkSuffix = (cfg.noThink && cfg.engine === "openai_sse") ? "\n/no_think" : "";
+        return `${cfg.prompt}\n\n[บริบทในเครื่องของผู้ใช้]\nเวลาปัจจุบัน: ${now}\nความจำระยะยาวของผู้ใช้:\n${mems}\nงาน/โน้ตปัจจุบัน:\n${tks}${noThinkSuffix}`;
+      }
+
+      function evalMath(t) {
+        const s = t.replace(/คูณ|×/g, "*").replace(/หาร|÷/g, "/").replace(/บวก/g, "+").replace(/ลบ/g, "-");
+        const m = s.match(/(-?\d+(?:\.\d+)?(?:\s*[\+\-\*\/\%]\s*-?\d+(?:\.\d+)?)+)/);
+        if (!m) return null;
+        const e = m[1].replace(/\s+/g, "");
+        if (!/^[0-9\+\-\*\/\%\.\(\)]+$/.test(e)) return null;
+        try {
+          const v = Function('"use strict";return(' + e + ')')();
+          return (typeof v === "number" && isFinite(v)) ? { e, v: Number.isInteger(v) ? v : Number(v.toFixed(4)) } : null;
+        } catch { return null; }
+      }
+
+      function runLocal(t) {
+        const mMem = t.match(/^(?:จำไว้ว่า|จำว่า|บันทึกความจำ|remember)\s*[:\-]?\s*(.+)$/i);
+        if (mMem) return `รับทราบครับ ผมบันทึกไว้ในความจำเครื่องเรียบร้อยแล้ว [REMEMBER: ${mMem[1].trim()}]`;
+        const mTask = t.match(/^(?:จดโน้ต|จดงาน|เพิ่มงาน|add task)\s*[:\-]?\s*(.+)$/i);
+        if (mTask) return `จดงาน "${mTask[1].trim()}" ลงบอร์ดเรียบร้อยแล้วครับ [ADD_TASK: ${mTask[1].trim()}]`;
+        const mSc = t.match(/^(?:รันชอร์ตคัต|เปิดชอร์ตคัต|run shortcut)\s*[:\-]?\s*(.+)$/i);
+        if (mSc) return `เตรียมคำสั่งเปิดชอร์ตคัต ${mSc[1].trim()} ให้แล้วครับ [RUN_SHORTCUT: ${mSc[1].trim()}]`;
+        if (/(กี่โมง|เวลา|วันที่|time)/i.test(t)) {
+          const d = new Date();
+          return `ตอนนี้เวลา ${d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น. วัน${d.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}ครับ`;
+        }
+        const calc = evalMath(t);
+        if (calc) return `คำนวณ ${calc.e} ได้เท่ากับ ${calc.v.toLocaleString()} ครับ`;
+        return `คุณพูดว่า "${t}" — ตอนนี้อยู่ในโหมดออฟไลน์ครับ กด ⚙️ ตั้งค่า เพื่อใส่รหัส GitHub Gist ซิงค์กับ Colab ได้เลยครับ`;
+      }
+
+      // ===== FAST STREAMING ENGINE =====
+      async function streamReply(userText, imgDataUrl, onCleanUpdate) {
+        const model = cfg.model.trim() || "huihui_ai/qwen3-abliterated:8b";
+        const sys = buildSystemPrompt();
+        let res;
+
+        if (cfg.engine === "gemini_sse") {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cfg.apiKey.trim())}`;
+          const contents = cfg.history.slice(-11, -2).map(m => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: m.text }]
+          }));
+          const userParts = [{ text: userText }];
+          if (imgDataUrl) {
+            const b64 = imgDataUrl.split(",")[1];
+            const mime = (imgDataUrl.match(/data:([^;]+);/) || [])[1] || "image/jpeg";
+            userParts.push({ inlineData: { mimeType: mime, data: b64 } });
+          }
+          contents.push({ role: "user", parts: userParts });
+          res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sys }] },
+              contents,
+              generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
+            })
+          });
+        } else {
+          const url = cfg.endpoint.trim();
+          if (!url) throw new Error("ยังไม่มี Endpoint URL — กดปุ่ม 🔄 ซิงค์ หรือใส่รหัส Gist ในตั้งค่า");
+          const messages = [
+            { role: "system", content: sys },
+            ...cfg.history.slice(-11, -2).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+          ];
+          if (imgDataUrl) {
+            messages.push({
+              role: "user",
+              content: [
+                { type: "text", text: userText || "ช่วยอธิบายรูปภาพนี้ให้หน่อย" },
+                { type: "image_url", image_url: { url: imgDataUrl } }
+              ]
+            });
+          } else {
+            messages.push({ role: "user", content: userText });
+          }
+          const headers = {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${cfg.apiKey.trim() || "ollama-uncensored"}`
+          };
+          if (cfg.webSearch) headers["X-Web-Search"] = "1";
+          res = await fetch(url, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ model, messages, stream: true, temperature: 0.7 })
+          });
+        }
+
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
+
+        const reader = res.body.getReader();
+        const dec = new TextDecoder("utf-8");
+        let buf = "";
+        let fullRaw = "";
+        let prevVisibleLen = 0;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const json = JSON.parse(payload);
+              const piece = cfg.engine === "gemini_sse"
+                ? (json?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "")
+                : (json?.choices?.[0]?.delta?.content || "");
+              if (piece) {
+                fullRaw += piece;
+                const visible = stripThinkAndTags(fullRaw).trim();
+                const visibleDelta = visible.slice(prevVisibleLen);
+                prevVisibleLen = visible.length;
+                onCleanUpdate(visibleDelta, visible);
+              }
+            } catch {}
+          }
+        }
+        return fullRaw;
+      }
+
+      function applyAgentTags(rawText) {
+        let shortcutName = null;
+        let m;
+        const rMem = /\[REMEMBER:\s*([^\]]+)\]/gi;
+        while ((m = rMem.exec(rawText)) !== null) {
+          cfg.memory.unshift({ text: m[1].trim(), ts: Date.now() });
+          addTrace("Memory Saved", m[1].trim(), "done");
+        }
+        const rTask = /\[ADD_TASK:\s*([^\]]+)\]/gi;
+        while ((m = rTask.exec(rawText)) !== null) {
+          cfg.tasks.unshift({ text: m[1].trim(), done: false, ts: Date.now() });
+          addTrace("Task Added", m[1].trim(), "done");
+        }
+        const rSc = /\[RUN_SHORTCUT:\s*([^\]]+)\]/gi;
+        while ((m = rSc.exec(rawText)) !== null) {
+          shortcutName = m[1].trim();
+          addTrace("iOS Shortcut Ready", shortcutName, "done");
+        }
+        renderMemory();
+        renderTasks();
+        return {
+          clean: stripThinkAndTags(rawText).trim(),
+          shortcutName
+        };
+      }
+
+      async function processTurn(rawText, src = "voice", retriedAfterSync = false, carriedImg = null) {
+        const text = rawText.trim();
+        const imgToUse = carriedImg !== null ? carriedImg : pendingImageDataUrl;
+        if (!text && !imgToUse) return;
+        if (!retriedAfterSync) clearPendingImage();
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          cfg.history.push({ role: "user", text, time: nowHM() });
+          saveCfg(); renderChat();
+          ws.send(JSON.stringify({
+            clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true }
+          }));
+          addTrace("Live WS Text", text, "done");
+          return;
+        }
+
+        const t0 = performance.now();
+        stopAllSpeech();
+        stopSTT();
+        streamDoneForTts = false;
+
+        if (!retriedAfterSync) {
+          cfg.history.push({ role: "user", text: text || "(ส่งรูปภาพ)", image: imgToUse, time: nowHM() });
+          cfg.history.push({ role: "agent", text: "…", time: nowHM(), shortcut: null });
+          saveCfg(); renderChat();
+        }
+        const agentMsg = cfg.history[cfg.history.length - 1];
+
+        addTrace(src === "voice" ? "1. Voice Input" : "1. Text Input", text + (imgToUse ? " [+รูปภาพ]" : "") + (cfg.webSearch ? " [+ค้นเว็บ]" : ""), "done");
+        setState("thinking", cfg.webSearch ? "🌐 กำลังค้นหาข้อมูลสดและตอบกลับ..." : "⚡ กำลังรับสตรีมคำตอบ...");
+
+        const canStream = (cfg.engine === "gemini_sse" && cfg.apiKey.trim().length > 5) ||
+                          (cfg.engine === "openai_sse" && cfg.endpoint.trim().length > 5);
+        const tr = addTrace("2. Realtime Stream", canStream ? `${cfg.engine} (${cfg.model})` : "Local Engine", "run");
+
+        let fullRaw = "";
+        let speakBuf = "";
+        let firstTokenMs = null;
+
+        try {
+          if (canStream) {
+            fullRaw = await streamReply(text || "ช่วยอธิบายรูปภาพนี้ให้หน่อย", imgToUse, (delta, visibleSoFar) => {
+              if (visibleSoFar && firstTokenMs === null) {
+                firstTokenMs = Math.round(performance.now() - t0);
+                latencyPill.textContent = `TTFB: ${firstTokenMs} ms`;
+                updTrace(tr, `First token in ${firstTokenMs} ms — กำลังพูดตอบสด...`, "run");
+              }
+              agentMsg.text = visibleSoFar || "…";
+              renderChat();
+
+              if (delta) {
+                speakBuf += delta;
+                if (!speakBuf.includes("[")) {
+                  const boundary = speakBuf.match(/^([\s\S]+?(?:[\.\!\?\n]|ครับ|ค่ะ|นะ))(\s+|$)/);
+                  if (boundary && boundary[1].length >= 24) {
+                    queueSpeechChunk(boundary[1]);
+                    speakBuf = speakBuf.slice(boundary[0].length);
+                  } else if (speakBuf.length >= 130) {
+                    const sp = speakBuf.lastIndexOf(" ");
+                    const cut = sp > 40 ? sp : speakBuf.length;
+                    queueSpeechChunk(speakBuf.slice(0, cut));
+                    speakBuf = speakBuf.slice(cut);
+                  }
+                }
+              }
+            });
+            if (speakBuf.trim()) queueSpeechChunk(speakBuf);
+            const totalMs = Math.round(performance.now() - t0);
+            updTrace(tr, `TTFB ${firstTokenMs ?? totalMs} ms • เสร็จทั้งหมด ${totalMs} ms`, "done");
+          } else {
+            await new Promise(r => setTimeout(r, 140));
+            fullRaw = runLocal(text);
+            const ms = Math.round(performance.now() - t0);
+            latencyPill.textContent = `TTFB: ${ms} ms`;
+            updTrace(tr, `Local Engine ตอบใน ${ms} ms`, "done");
+            queueSpeechChunk(fullRaw);
+          }
+        } catch (err) {
+          updTrace(tr, `Error: ${err.message}`, "err");
+          if (!retriedAfterSync && cfg.engine === "openai_sse" && extractGistId(cfg.gistId)) {
+            setState("thinking", "ลิงก์เดิมหมดอายุ กำลังซิงค์ลิงก์ Colab ใหม่จาก Gist...");
+            const ok = await syncFromGist(true);
+            if (ok) return processTurn(text, src, true, imgToUse);
+          }
+          fullRaw = `เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (${err.message}) กรุณาเช็กว่าหน้า Google Colab ยังเปิดทำงานอยู่ แล้วกดปุ่ม 🔄 ซิงค์ ด้านบนครับ`;
+          queueSpeechChunk(fullRaw);
+        }
+
+        const { clean, shortcutName } = applyAgentTags(fullRaw);
+        agentMsg.text = clean || fullRaw;
+        agentMsg.shortcut = shortcutName;
+        saveCfg(); renderChat();
+
+        streamDoneForTts = true;
+        if (!cfg.tts || (!isSpeakingQueue && !speechQueue.length)) {
+          setState("idle", "พร้อมรับคำสั่งถัดไป");
+        }
+      }
+
+      // ===== IMAGE COMPRESSION FOR FAST iPHONE UPLOAD =====
+      function clearPendingImage() {
+        pendingImageDataUrl = null;
+        $("imgBar").classList.remove("show");
+        $("imgInput").value = "";
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 960;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio); h = Math.round(h * ratio);
+              }
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL("image/jpeg", 0.78));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ===== GEMINI LIVE AUDIO WEBSOCKET =====
+      function floatToInt16PCM(float32, srcRate, dstRate = 16000) {
+        const ratio = srcRate / dstRate;
+        const outLen = Math.floor(float32.length / ratio);
+        const out = new Int16Array(outLen);
+        for (let i = 0; i < outLen; i++) {
+          const idx = i * ratio;
+          const i0 = Math.floor(idx), i1 = Math.min(i0 + 1, float32.length - 1);
+          const frac = idx - i0;
+          const s = Math.max(-1, Math.min(1, float32[i0] * (1 - frac) + float32[i1] * frac));
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return out;
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToInt16(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Int16Array(bytes.buffer);
+      }
+
+      function clearLivePlayback() {
+        activeSources.forEach(s => { try { s.stop(); } catch {} });
+        activeSources = [];
+        if (liveAudioCtx) nextPlayTime = liveAudioCtx.currentTime;
+      }
+
+      function schedulePCM24k(b64) {
+        if (!liveAudioCtx) return;
+        const pcm16 = base64ToInt16(b64);
+        const f32 = new Float32Array(pcm16.length);
+        let peak = 0;
+        for (let i = 0; i < pcm16.length; i++) {
+          const v = pcm16[i] / 32768;
+          f32[i] = v;
+          if (Math.abs(v) > peak) peak = Math.abs(v);
+        }
+        energy = Math.max(energy, Math.min(1, peak * 2.2));
+        const buf = liveAudioCtx.createBuffer(1, f32.length, 24000);
+        buf.copyToChannel(f32, 0);
+        const src = liveAudioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(liveAudioCtx.destination);
+        const now = liveAudioCtx.currentTime;
+        if (nextPlayTime < now + 0.02) nextPlayTime = now + 0.04;
+        src.start(nextPlayTime);
+        nextPlayTime += buf.duration;
+        activeSources.push(src);
+        src.onended = () => { activeSources = activeSources.filter(x => x !== src); };
+      }
+
+      async function startLiveSession() {
+        if (!cfg.apiKey.trim()) { openSettings(); return; }
+        stopLiveSession();
+        const t0 = performance.now();
+        const tr = addTrace("Live Audio WS", "กำลังเชื่อมต่อ Gemini Live Audio...", "run");
+        setState("thinking", "กำลังเชื่อมต่อสายเสียงสด...");
+
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          liveAudioCtx = new AC();
+          await liveAudioCtx.resume();
+          nextPlayTime = liveAudioCtx.currentTime;
+          liveStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+          });
+
+          const ver = cfg.wsVer || "v1beta";
+          const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${ver}.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+          ws = new WebSocket(wsUrl);
+          let liveAgentText = "";
+
+          ws.onopen = () => {
+            const rawModel = cfg.model.trim() || "gemini-2.5-flash-native-audio-preview-09-2025";
+            const modelPath = rawModel.startsWith("models/") ? rawModel : ("models/" + rawModel);
+            ws.send(JSON.stringify({
+              setup: {
+                model: modelPath,
+                generationConfig: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.liveVoice || "Fenrir" } } }
+                },
+                systemInstruction: { parts: [{ text: buildSystemPrompt() }] }
+              }
+            }));
+          };
+
+          ws.onmessage = async (ev) => {
+            try {
+              const raw = ev.data instanceof Blob ? await ev.data.text() : ev.data;
+              const msg = JSON.parse(raw);
+              if (msg.setupComplete) {
+                const ms = Math.round(performance.now() - t0);
+                latencyPill.textContent = `WS: ${ms} ms`;
+                updTrace(tr, `เชื่อมต่อ Live Audio สำเร็จใน ${ms} ms`, "done");
+                setState("live", "🟢 เชื่อมต่อแล้ว พูดคุยโต้ตอบสดได้เลย (พูดแทรกได้)");
+                liveSource = liveAudioCtx.createMediaStreamSource(liveStream);
+                liveProcessor = liveAudioCtx.createScriptProcessor(4096, 1, 1);
+                liveProcessor.onaudioprocess = (e) => {
+                  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+                  const input = e.inputBuffer.getChannelData(0);
+                  let sum = 0;
+                  for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+                  energy = Math.max(energy * 0.85, Math.min(1, Math.sqrt(sum / input.length) * 6));
+                  const pcm = floatToInt16PCM(input, liveAudioCtx.sampleRate, 16000);
+                  ws.send(JSON.stringify({
+                    realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: bytesToBase64(new Uint8Array(pcm.buffer)) }] }
+                  }));
+                };
+                liveSource.connect(liveProcessor);
+                liveProcessor.connect(liveAudioCtx.destination);
+              }
+              const sc = msg.serverContent;
+              if (sc) {
+                if (sc.interrupted) clearLivePlayback();
+                for (const p of (sc.modelTurn?.parts || [])) {
+                  if (p.inlineData?.data) schedulePCM24k(p.inlineData.data);
+                  if (p.text) { liveAgentText += p.text; subtitle.textContent = liveAgentText.slice(-110); }
+                }
+                if (sc.turnComplete && liveAgentText.trim()) {
+                  const { clean, shortcutName } = applyAgentTags(liveAgentText);
+                  cfg.history.push({ role: "agent", text: clean, time: nowHM(), shortcut: shortcutName });
+                  saveCfg(); renderChat(); liveAgentText = "";
+                }
+              }
+            } catch {}
+          };
+
+          ws.onclose = (ev) => {
+            if (state === "live" || state === "thinking") setState("idle", `วางสาย Live Audio (code ${ev.code})`);
+            cleanupLiveAudio();
+          };
+        } catch (err) {
+          setState("idle", "เปิดไมค์ Live ไม่สำเร็จ: " + err.message);
+          cleanupLiveAudio();
+        }
+      }
+
+      function cleanupLiveAudio() {
+        clearLivePlayback();
+        try { if (liveProcessor) liveProcessor.disconnect(); } catch {}
+        try { if (liveSource) liveSource.disconnect(); } catch {}
+        try { if (liveStream) liveStream.getTracks().forEach(t => t.stop()); } catch {}
+        try { if (liveAudioCtx) liveAudioCtx.close(); } catch {}
+        liveProcessor = liveSource = liveStream = liveAudioCtx = null;
+      }
+
+      function stopLiveSession() {
+        try { if (ws && ws.readyState < 2) ws.close(1000, "User hangup"); } catch {}
+        ws = null; cleanupLiveAudio();
+        if (state === "live") setState("idle", "วางสาย Live Audio แล้ว");
+      }
+
+      // ===== iOS SAFARI STT =====
+      function startSTT() {
+        unlockAudio();
+        stopAllSpeech();
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { setState("idle", "กรุณาเปิดใน Safari หรือพิมพ์ข้อความด้านล่าง"); return; }
+        if (isRec) { stopSTT(); return; }
+
+        try {
+          recognition = new SR();
+          recognition.lang = cfg.lang;
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          let finalTxt = "", interimTxt = "";
+
+          recognition.onstart = () => { isRec = true; energy = 0.55; setState("listening", "พูดได้เลยครับ กำลังฟัง..."); };
+          recognition.onresult = (e) => {
+            let inter = "";
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              const t = e.results[i][0].transcript;
+              if (e.results[i].isFinal) finalTxt += t; else inter += t;
+            }
+            interimTxt = (finalTxt + inter).trim();
+            energy = 0.95;
+            if (interimTxt) subtitle.textContent = "“" + interimTxt + "”";
+          };
+          recognition.onerror = (e) => {
+            isRec = false;
+            setState("idle", e.error === "not-allowed" ? "กรุณาอนุญาตสิทธิ์ไมโครโฟนให้ Safari" : "ไม่ได้ยินเสียง แตะไมค์ลองใหม่ครับ");
+          };
+          recognition.onend = () => {
+            isRec = false;
+            const cap = (finalTxt || interimTxt).trim();
+            if (cap && state === "listening") processTurn(cap, "voice");
+            else if (state === "listening") setState("idle", "พร้อมรับคำสั่ง");
+          };
+          recognition.start();
+        } catch (err) {
+          isRec = false; setState("idle", "เปิดไมค์ไม่ได้: " + err.message);
+        }
+      }
+
+      function stopSTT() {
+        if (recognition && isRec) { try { recognition.stop(); } catch {} }
+        isRec = false;
+      }
+
+      function onPrimaryTap() {
+        unlockAudio();
+        if (cfg.engine === "gemini_live") {
+          if (state === "live" || state === "thinking") stopLiveSession();
+          else startLiveSession();
+          return;
+        }
+        if (state === "listening") stopSTT();
+        else if (state === "speaking") { stopAllSpeech(); setState("idle", "หยุดเสียงพูดแล้ว แตะอีกครั้งเพื่อพูด"); }
+        else if (state === "idle") startSTT();
+      }
+
+      function nowHM() {
+        return new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      // ===== VISUALIZER =====
+      const canvas = $("wave"), ctx = canvas.getContext("2d");
+      let ph = 0;
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        const base = state === "idle" ? 0.14 : state === "thinking" ? 0.48 : state === "listening" ? 0.65 : 0.72;
+        energy += (base - energy) * 0.08;
+        const cols = {
+          idle: ["rgba(56,189,248,0.3)", "rgba(129,140,248,0.18)"],
+          listening: ["rgba(251,113,133,0.6)", "rgba(244,63,94,0.28)"],
+          thinking: ["rgba(192,132,252,0.6)", "rgba(56,189,248,0.28)"],
+          speaking: ["rgba(52,211,153,0.6)", "rgba(56,189,248,0.3)"],
+          live: ["rgba(34,211,238,0.68)", "rgba(52,211,153,0.35)"]
+        }[state] || ["rgba(56,189,248,0.3)", "rgba(129,140,248,0.18)"];
+        ph += state === "idle" ? 0.032 : 0.095;
+        cols.forEach((col, idx) => {
+          ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = idx === 0 ? 2.3 : 1.5;
+          const amp = (10 + energy * 28) * (idx === 0 ? 1 : 0.62);
+          const fq = idx === 0 ? 0.022 : 0.036;
+          for (let x = 0; x <= w; x += 4) {
+            const env = Math.sin((x / w) * Math.PI);
+            const y = h / 2 + Math.sin(x * fq + ph + idx * 1.5) * amp * env;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+        requestAnimationFrame(draw);
+      }
+
+      // ===== SETTINGS & BACKUP UI =====
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const sel = $("fVoice");
+        sel.innerHTML = `<option value="">อัตโนมัติ (เน้นเสียงผู้ชาย)</option>`;
+        speechSynthesis.getVoices()
+          .sort((a, b) => (a.lang.startsWith("th") ? -1 : 1) - (b.lang.startsWith("th") ? -1 : 1))
+          .forEach(v => {
+            const o = document.createElement("option");
+            o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`;
+            if (v.voiceURI === cfg.voiceURI) o.selected = true;
+            sel.appendChild(o);
+          });
+      }
+
+      function syncModalFields() {
+        const e = $("fEngine").value;
+        $("wKey").style.display = e === "local" ? "none" : "flex";
+        $("wModel").style.display = e === "local" ? "none" : "flex";
+        $("wEndpoint").style.display = e === "openai_sse" ? "flex" : "none";
+        $("wWsVer").style.display = e === "gemini_live" ? "flex" : "none";
+
+        const te = $("fTtsEngine").value;
+        $("wNeuralVoice").style.display = te === "colab_neural" ? "flex" : "none";
+        $("wIosVoice").style.display = te === "ios_local" ? "flex" : "none";
+      }
+
+      function openSettings() {
+        $("fGist").value = cfg.gistId || "";
+        $("fTtsEngine").value = cfg.ttsEngine || "colab_neural";
+        $("fNeuralVoice").value = cfg.neuralVoice || "th-TH-NiwatNeural";
+        $("fEngine").value = cfg.engine;
+        $("fKey").value = cfg.apiKey;
+        $("fEndpoint").value = cfg.endpoint;
+        $("fModel").value = cfg.model;
+        $("fNoThink").checked = cfg.noThink !== false;
+        $("fWsVer").value = cfg.wsVer;
+        $("fLiveVoice").value = cfg.liveVoice;
+        $("fName").value = cfg.name;
+        $("fPrompt").value = cfg.prompt;
+        $("fLang").value = cfg.lang;
+        $("fRate").value = cfg.rate;
+        $("vRate").textContent = Number(cfg.rate).toFixed(2);
+        $("fPitch").value = cfg.pitch ?? 0.92;
+        $("vPitch").textContent = Number(cfg.pitch ?? 0.92).toFixed(2);
+        loadVoices();
+        syncModalFields();
+        modal.classList.add("open");
+      }
+
+      // Bindings
+      document.querySelectorAll(".tab").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          $("p-" + b.dataset.tab).classList.add("active");
+        };
+      });
+
+      document.querySelectorAll("#quickChips .chip").forEach(c => {
+        c.onclick = () => { unlockAudio(); processTurn(c.dataset.q, "text"); };
+      });
+
+      btnMic.onclick = onPrimaryTap;
+      $("orbTap").onclick = onPrimaryTap;
+      btnSync.onclick = () => { unlockAudio(); syncFromGist(false); };
+      btnWeb.onclick = () => { cfg.webSearch = !cfg.webSearch; saveCfg(); syncHeader(); };
+      btnLoop.onclick = () => { cfg.loop = !cfg.loop; saveCfg(); syncHeader(); };
+      btnTts.onclick = () => { cfg.tts = !cfg.tts; if (!cfg.tts) stopAllSpeech(); saveCfg(); syncHeader(); };
+
+      $("btnCam").onclick = () => $("imgInput").click();
+      $("btnClrImg").onclick = clearPendingImage;
+      $("imgInput").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          pendingImageDataUrl = await compressImageFile(f);
+          $("imgThumb").src = pendingImageDataUrl;
+          $("imgBar").classList.add("show");
+        } catch {}
+      };
+
+      $("btnSend").onclick = () => {
+        unlockAudio();
+        const v = txtIn.value.trim();
+        if (!v && !pendingImageDataUrl) return;
+        txtIn.value = ""; txtIn.blur();
+        processTurn(v, "text");
+      };
+      txtIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("btnSend").click(); } });
+
+      $("btnClear").onclick = () => {
+        stopLiveSession(); stopAllSpeech(); stopSTT();
+        cfg.history = []; traces = []; saveCfg();
+        renderChat(); renderTraces();
+        setState("idle", "ล้างแชทแล้ว (ความจำและงานยังอยู่ครบ)");
+      };
+
+      $("btnCfg").onclick = openSettings;
+      $("btnClose").onclick = () => modal.classList.remove("open");
+      modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
+      $("fEngine").onchange = syncModalFields;
+      $("fTtsEngine").onchange = syncModalFields;
+      $("fRate").oninput = () => { $("vRate").textContent = Number($("fRate").value).toFixed(2); };
+      $("fPitch").oninput = () => { $("vPitch").textContent = Number($("fPitch").value).toFixed(2); };
+
+      $("btnExport").onclick = () => {
+        const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `nova-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      };
+      $("btnImport").onclick = () => $("importFile").click();
+      $("importFile").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          cfg = { ...defaults, ...parsed };
+          saveCfg(); syncHeader(); renderChat(); renderMemory(); renderTasks();
+          modal.classList.remove("open");
+          setState("idle", "✅ กู้คืนความจำและการตั้งค่าสำเร็จ");
+        } catch {
+          alert("ไฟล์สำรองไม่ถูกต้อง");
+        }
+      };
+
+      $("btnSave").onclick = async () => {
+        unlockAudio();
+        stopLiveSession();
+        cfg.gistId = $("fGist").value.trim();
+        cfg.ttsEngine = $("fTtsEngine").value;
+        cfg.neuralVoice = $("fNeuralVoice").value;
+        cfg.engine = $("fEngine").value;
+        cfg.apiKey = $("fKey").value.trim();
+        cfg.endpoint = $("fEndpoint").value.trim();
+        cfg.model = $("fModel").value.trim() || "huihui_ai/qwen3-abliterated:8b";
+        cfg.noThink = $("fNoThink").checked;
+        cfg.wsVer = $("fWsVer").value;
+        cfg.liveVoice = $("fLiveVoice").value;
+        cfg.name = $("fName").value.trim() || "NOVA";
+        cfg.prompt = $("fPrompt").value.trim() || DEFAULT_PROMPT;
+        cfg.lang = $("fLang").value;
+        cfg.voiceURI = $("fVoice").value;
+        cfg.rate = parseFloat($("fRate").value) || 1.08;
+        cfg.pitch = parseFloat($("fPitch").value) || 0.92;
+        saveCfg(); syncHeader(); renderChat();
+        modal.classList.remove("open");
+        if (extractGistId(cfg.gistId)) {
+          await syncFromGist(false);
+        }
+      };
+
+      if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
+      window.addEventListener("resize", resize);
+
+      // Init
+      checkEnv(); syncHeader(); renderChat(); renderMemory(); renderTasks(); renderTraces(); loadVoices(); resize(); draw();
+      if (extractGistId(cfg.gistId)) {
+        syncFromGist(true);
+      }
+      if (new URLSearchParams(location.search).get("wake") === "1") {
+        subtitle.textContent = "⚡ เปิดจาก Shortcut แล้ว — แตะวงกลมตรงกลางเพื่อเริ่มคุยทันที";
+      }
+    })();
+  </script>
+</body>
+</html>
