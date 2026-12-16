@@ -1,4 +1,4 @@
-<!-- NOVA LIVE V4.1 (Auto-Sync + Male Neural Voice + Web Search + Camera) -->
+<!-- NOVA LIVE V5.0 (Pre-Synced Gist + Persona Presets + HTML5 Audio Bypass Mute + iOS App-Switch Auto-Reconnect) -->
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NOVA Live AI" />
   <meta name="theme-color" content="#050812" />
-  <title>NOVA Live V4.1 — Ultimate Realtime Voice AI Agent</title>
+  <title>NOVA Live V5.0 — Realtime Voice AI Agent</title>
   <style>
     :root {
       --bg: #050812;
@@ -50,7 +50,6 @@
       padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
     }
 
-    /* Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 9px 12px;
@@ -68,6 +67,7 @@
     }
     .dot.live { background: var(--green); box-shadow: 0 0 14px var(--green); }
     .dot.rec { background: var(--rose); box-shadow: 0 0 14px var(--rose); }
+    .dot.err { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
 
     .brand-info { min-width: 0; }
     .brand-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -80,6 +80,7 @@
     }
     .badge.ws { color: var(--green); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.12); }
     .badge.sse { color: var(--indigo); border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.12); }
+    .badge.warn { color: var(--amber); border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.12); }
 
     .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
     .btn-sm {
@@ -90,8 +91,8 @@
     }
     .btn-sm:active { transform: scale(0.95); }
     .btn-sm.sync-ok { border-color: rgba(52,211,153,0.45); color: var(--green); }
+    .btn-sm.sync-err { border-color: rgba(251,191,36,0.5); color: var(--amber); }
 
-    /* Banner */
     .banner {
       display: none; margin: 7px 12px 0; padding: 8px 11px; border-radius: 12px;
       background: rgba(251, 191, 36, 0.13); border: 1px solid rgba(251, 191, 36, 0.35);
@@ -99,14 +100,13 @@
     }
     .banner.show { display: block; }
 
-    /* Core Stage */
     .stage {
       padding: 6px 14px 5px;
       display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
     }
 
     .orb-area {
-      position: relative; width: 100%; height: 110px;
+      position: relative; width: 100%; height: 106px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; user-select: none;
     }
@@ -176,7 +176,6 @@
       margin-top: 4px; padding: 0 6px; line-height: 1.38;
     }
 
-    /* Tabs */
     .tabs {
       display: grid; grid-template-columns: repeat(4, 1fr);
       gap: 5px; padding: 0 12px 6px; flex-shrink: 0;
@@ -195,7 +194,6 @@
       background: rgba(255,255,255,0.1); color: var(--cyan);
     }
 
-    /* Panels */
     .box {
       flex: 1; min-height: 0; margin: 0 12px;
       border-radius: 16px; border: 1px solid var(--border);
@@ -208,7 +206,6 @@
     }
     .panel.active { display: flex; flex-direction: column; gap: 9px; }
 
-    /* Chat */
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; flex-shrink: 0; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
@@ -248,7 +245,6 @@
       color: #e0f2fe; text-decoration: none; font-weight: 600;
     }
 
-    /* Trace, Memory, Tasks */
     .item-row {
       display: flex; align-items: flex-start; gap: 9px;
       padding: 9px 11px; border-radius: 12px;
@@ -265,7 +261,6 @@
     .done-txt { text-decoration: line-through; color: var(--muted); }
     .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 22px 10px; line-height: 1.55; }
 
-    /* Dock */
     .dock { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
     .v-bar { display: flex; align-items: center; gap: 6px; }
     .pill-btn {
@@ -316,7 +311,6 @@
       flex-shrink: 0;
     }
 
-    /* Modal */
     .modal {
       position: fixed; inset: 0; background: rgba(2,6,23,0.78);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -351,6 +345,13 @@
       background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.28);
       display: flex; flex-direction: column; gap: 9px;
     }
+    .persona-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .p-btn {
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+      color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .p-btn:active { background: rgba(56,189,248,0.25); border-color: var(--cyan); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .chk-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); }
     .save {
@@ -363,15 +364,23 @@
       background: rgba(255,255,255,0.06); color: var(--text);
       font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
+    .test-btn {
+      height: 38px; border-radius: 10px;
+      border: 1px solid rgba(52,211,153,0.45);
+      background: rgba(52,211,153,0.14); color: var(--green);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <audio id="novaPlayer" playsinline webkit-playsinline preload="auto"></audio>
+
   <div class="app st-idle" id="app">
     <header class="topbar">
       <div class="brand">
         <span class="dot" id="topDot"></span>
         <div class="brand-info">
-          <div class="brand-title" id="hdrName">NOVA Live V4.1</div>
+          <div class="brand-title" id="hdrName">NOVA Live V5.0</div>
           <div class="brand-sub">
             <span class="badge" id="hdrMode">Local Mode</span>
             <span id="hdrVoiceTag">🎙️ Neural ชาย</span>
@@ -397,7 +406,7 @@
         <span class="status-pill" id="statusPill">IDLE • พร้อมรับคำสั่ง</span>
         <span class="latency-pill" id="latencyPill">TTFB: --</span>
       </div>
-      <div class="subtitle" id="subtitle">แตะวงกลมหรือปุ่มไมค์เพื่อคุยเสียงผู้ชายแบบเรียลไทม์</div>
+      <div class="subtitle" id="subtitle">แตะวงกลมหรือปุ่มไมค์เพื่อคุยเสียงแบบเรียลไทม์</div>
     </section>
 
     <nav class="tabs">
@@ -410,9 +419,9 @@
     <main class="box">
       <div class="panel active" id="p-chat">
         <div class="chips" id="quickChips">
-          <button class="chip" data-q="สวัสดี แนะนำตัวสั้นๆ หน่อย">👋 แนะนำตัว</button>
-          <button class="chip" data-q="ราคาทองวันนี้เท่าไหร่">🌐 เช็กข่าวสด</button>
-          <button class="chip" data-q="จำไว้ว่าฉันชอบคุยแบบตรงไปตรงมา">🧠 สอนให้จำ</button>
+          <button class="chip" data-q="__TEST_VOICE__">🔊 เทสต์เสียงผู้ชาย</button>
+          <button class="chip" data-q="ตอนนี้กี่โมงแล้ว">🕒 เช็กเวลาสด</button>
+          <button class="chip" data-q="ขอราคาทองคำวันนี้">🌐 ราคาทองวันนี้</button>
           <button class="chip" data-q="จดโน้ต เช็กงานสำคัญพรุ่งนี้เช้า">📝 จดงาน</button>
         </div>
         <div id="chatList" style="display:flex;flex-direction:column;gap:9px;"></div>
@@ -458,15 +467,15 @@
   <div class="modal" id="modal">
     <div class="sheet">
       <div class="sheet-head">
-        <div class="sheet-title">⚙️ ตั้งค่า NOVA V4.1 Ultimate</div>
+        <div class="sheet-title">⚙️ ตั้งค่า NOVA Live V5.0</div>
         <button class="btn-sm" id="btnClose">ปิด</button>
       </div>
 
       <div class="gist-box">
         <div class="fld">
-          <label>🔗 Auto-Sync ลิงก์ Colab จาก GitHub Gist (ใส่ครั้งเดียวใช้ยาว)</label>
+          <label>🔗 Auto-Sync ลิงก์ Colab จาก GitHub Gist (ฝังรหัสเริ่มต้นให้แล้ว)</label>
           <input type="text" id="fGist" placeholder="วางลิงก์ Gist หรือรหัส Gist ID" autocomplete="off" />
-          <div class="hint">ทุกครั้งที่กดรัน Colab รอบใหม่ แอปจะดึงลิงก์ใหม่มาเชื่อมต่อเองอัตโนมัติทันที</div>
+          <div class="hint">ดึงลิงก์ Colab ล่าสุดอัตโนมัติทุกครั้งที่เปิดแอปหรือสลับกลับมาจากแอปอื่น</div>
         </div>
       </div>
 
@@ -474,8 +483,8 @@
         <div class="fld">
           <label>🗣️ ระบบเสียงพูดผู้ชาย (Voice Output Engine)</label>
           <select id="fTtsEngine">
-            <option value="colab_neural">🎙️ เสียงผู้ชาย Neural สมจริงผ่าน Colab (แนะนำ • th-TH-NiwatNeural)</option>
-            <option value="ios_local">📱 เสียงในเครื่อง iPhone (เร็วสุด • ใช้ได้แม้ไม่มี Colab)</option>
+            <option value="colab_neural">🎙️ เสียงผู้ชาย Neural ผ่าน Colab (ดังทะลุปุ่มปิดเสียง iPhone • Niwat)</option>
+            <option value="ios_local">⚡ เสียงในเครื่อง iPhone (เร็วสุด 0 ms • แนะนำ Narin/Pattara)</option>
           </select>
         </div>
 
@@ -496,14 +505,16 @@
 
         <div class="row-2">
           <div class="fld">
-            <label>ความเร็วพูด: <span id="vRate">1.08</span>x</label>
-            <input type="range" id="fRate" min="0.75" max="1.45" step="0.05" value="1.08" />
+            <label>ความเร็วพูด: <span id="vRate">1.10</span>x</label>
+            <input type="range" id="fRate" min="0.75" max="1.45" step="0.05" value="1.10" />
           </div>
           <div class="fld">
             <label>ความทุ้ม (Pitch): <span id="vPitch">0.92</span></label>
             <input type="range" id="fPitch" min="0.70" max="1.20" step="0.05" value="0.92" />
           </div>
         </div>
+
+        <button class="test-btn" id="btnTestVoice" type="button">🔊 ทดสอบเสียงพูดทันที (Test Audio)</button>
       </div>
 
       <div class="fld">
@@ -531,7 +542,7 @@
         <input type="text" id="fModel" placeholder="huihui_ai/qwen3-abliterated:8b" />
         <label class="chk-row" style="margin-top:4px;">
           <input type="checkbox" id="fNoThink" checked />
-          <span>โหมดตอบไว Qwen3 (ตัด <code>&lt;think&gt;</code> และใส่ <code>/no_think</code> อัตโนมัติ)</span>
+          <span>โหมดตอบไว Turbo (ปิดโหมดคิดลึกของ Qwen3 เพื่อให้ตอบไวขึ้น)</span>
         </label>
       </div>
 
@@ -566,6 +577,15 @@
       </div>
 
       <div class="fld">
+        <label>🎭 เลือกบุคลิกด่วน (Persona Presets)</label>
+        <div class="persona-bar">
+          <button class="p-btn" type="button" data-preset="direct">⚡ ตรงไปตรงมา (Uncensored)</button>
+          <button class="p-btn" type="button" data-preset="tech">💻 สายเทค / Cyber & Code</button>
+          <button class="p-btn" type="button" data-preset="chill">😎 เพื่อนคุยชิลๆ</button>
+        </div>
+      </div>
+
+      <div class="fld">
         <label>บุคลิกและ System Prompt</label>
         <textarea id="fPrompt"></textarea>
       </div>
@@ -582,16 +602,27 @@
 
   <script>
     (() => {
-      const KEY = "nova_realtime_ios_v4";
-      const DEFAULT_PROMPT =
-        "คุณคือ NOVA ผู้ช่วย AI ส่วนตัวเพศชายที่ฝังอยู่ใน iPhone ของผู้ใช้ ตอบตรงประเด็น ฉลาด สุขุม กระชับ เป็นธรรมชาติเหมือนผู้ชายคุยโต้ตอบผ่านเสียง หลีกเลี่ยงการใช้สัญลักษณ์มาร์กดาวน์ยาวๆ " +
-        "ความสามารถพิเศษ (ใส่แท็กไว้ท้ายคำตอบเมื่อจำเป็น): " +
-        "1) หากผู้ใช้บอกให้จำข้อมูลส่วนตัว/ความชอบ ให้ใส่ [REMEMBER: สิ่งที่ต้องจำ] " +
+      const KEY = "nova_realtime_ios_v5";
+      const DEFAULT_GIST = "280ff25fb73138dbcf204df9dd5ba504";
+      const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+      const TAG_INSTRUCTIONS =
+        " ความสามารถพิเศษ (ใส่แท็กไว้ท้ายคำตอบเมื่อจำเป็น): " +
+        "1) หากผู้ใช้บอกให้จำข้อมูลส่วนตัว ให้ใส่ [REMEMBER: สิ่งที่ต้องจำ] " +
         "2) หากสั่งจดงาน/โน้ต ให้ใส่ [ADD_TASK: รายละเอียดงาน] " +
         "3) หากสั่งรันชอร์ตคัตบน iPhone ให้ใส่ [RUN_SHORTCUT: ชื่อชอร์ตคัต]";
 
+      const PRESETS = {
+        direct:
+          "คุณคือ NOVA ผู้ช่วย AI ส่วนตัวเพศชายที่ฝังอยู่ใน iPhone ของผู้ใช้ ตอบตรงประเด็น ไม่อ้อมค้อม รวดเร็ว กระชับ ไม่เกิน 2-4 ประโยคเพื่อให้ฟังสบายหูแบบเรียลไทม์ ไม่ใช้สัญลักษณ์มาร์กดาวน์ยาวๆ" + TAG_INSTRUCTIONS,
+        tech:
+          "คุณคือ NOVA ผู้ช่วย AI ผู้เชี่ยวชาญด้านเทคโนโลยี โปรแกรมมิง Cybersecurity และ Cryptography ตอบตรงประเด็น แม่นยำเชิงเทคนิค อธิบายเป็นขั้นตอนสั้นๆ เข้าใจง่ายสำหรับฟังผ่านเสียง" + TAG_INSTRUCTIONS,
+        chill:
+          "คุณคือ NOVA เพื่อนสนิทผู้ชายที่ฉลาดและเป็นกันเอง คุยภาษาไทยธรรมชาติ มีอารมณ์ขันเล็กน้อย ตอบกระชับเหมือนโทรคุยกันจริง ไม่ใช้ศัพท์ทางการเกินไป" + TAG_INSTRUCTIONS
+      };
+
       const defaults = {
-        gistId: "",
+        gistId: DEFAULT_GIST,
         engine: "openai_sse",
         apiKey: "ollama-uncensored",
         endpoint: "",
@@ -602,14 +633,15 @@
         wsVer: "v1beta",
         liveVoice: "Fenrir",
         name: "NOVA",
-        prompt: DEFAULT_PROMPT,
+        prompt: PRESETS.direct,
         lang: "th-TH",
         voiceURI: "",
-        rate: 1.08,
+        rate: 1.10,
         pitch: 0.92,
         webSearch: false,
-        loop: true,
+        loop: false,
         tts: true,
+        lastSyncStamp: "",
         memory: [],
         tasks: [],
         history: []
@@ -622,16 +654,19 @@
       let isRec = false;
       let energy = 0.14;
       let pendingImageDataUrl = null;
+      let lastMicWasAuto = false;
+      let currentAbortCtrl = null;
+      let isColabOnline = false;
+      let lastHealthCheckAt = 0;
 
-      // Audio / TTS Queue (iOS Safari Safe Web Audio API + SpeechSynthesis fallback)
-      let playbackCtx = null;
-      let activeAudioSrc = null;
+      const player = document.getElementById("novaPlayer");
+      let audioUnlocked = false;
+      let currentBlobUrl = null;
       let speechQueue = [];
       let isSpeakingQueue = false;
       let streamDoneForTts = true;
       let ttsAbortGen = 0;
 
-      // Live WebSocket Audio state
       let ws = null, liveAudioCtx = null, liveStream = null, liveProcessor = null, liveSource = null;
       let nextPlayTime = 0, activeSources = [];
 
@@ -644,12 +679,24 @@
       function loadCfg() {
         try {
           const s = localStorage.getItem(KEY);
-          if (s) return { ...defaults, ...JSON.parse(s) };
-          for (const old of ["nova_realtime_ios_v3", "nova_realtime_ios_v2", "nova_voice_agent_ios_v1"]) {
+          if (s) {
+            const parsed = { ...defaults, ...JSON.parse(s) };
+            if (!parsed.gistId) parsed.gistId = DEFAULT_GIST;
+            return parsed;
+          }
+          for (const old of ["nova_realtime_ios_v4", "nova_realtime_ios_v3", "nova_realtime_ios_v2", "nova_voice_agent_ios_v1"]) {
             const raw = localStorage.getItem(old);
             if (raw) {
               const p = JSON.parse(raw);
-              return { ...defaults, memory: p.memory || [], tasks: p.tasks || [], gistId: p.gistId || "", name: p.name || "NOVA" };
+              return {
+                ...defaults,
+                memory: p.memory || [],
+                tasks: p.tasks || [],
+                gistId: p.gistId || DEFAULT_GIST,
+                name: p.name || "NOVA",
+                endpoint: p.endpoint || "",
+                model: p.model || defaults.model
+              };
             }
           }
           return { ...defaults };
@@ -676,13 +723,26 @@
       function getColabBaseUrl() {
         const ep = (cfg.endpoint || "").trim();
         if (!ep) return "";
-        try {
-          const u = new URL(ep);
-          return u.origin;
-        } catch { return ""; }
+        try { return new URL(ep).origin; } catch { return ""; }
       }
 
-      // ===== AUTO-SYNC COLAB URL FROM GITHUB GIST =====
+      async function pingColabHealth(timeoutMs = 3500) {
+        const base = getColabBaseUrl();
+        if (!base) return { ok: false, ms: 0 };
+        const t0 = performance.now();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const r = await fetch(`${base}/health?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!r.ok) return { ok: false, ms: 0 };
+          return { ok: true, ms: Math.round(performance.now() - t0) };
+        } catch {
+          clearTimeout(timer);
+          return { ok: false, ms: 0 };
+        }
+      }
+
       async function syncFromGist(silent = false) {
         const gid = extractGistId(cfg.gistId);
         if (!gid) {
@@ -708,30 +768,70 @@
           if (!fileObj || !fileObj.content) throw new Error("ไม่พบไฟล์ nova_endpoint.json ใน Gist");
 
           const parsed = JSON.parse(fileObj.content);
-          if (!parsed.endpoint) throw new Error("ยังไม่มีลิงก์ endpoint ใน Gist (กรุณากด Play ใน Colab ก่อน)");
+          if (!parsed.endpoint) throw new Error("ยังไม่มีลิงก์ endpoint ใน Gist");
 
           cfg.endpoint = parsed.endpoint.trim();
           if (parsed.model) cfg.model = parsed.model.trim();
           if (cfg.engine === "local") cfg.engine = "openai_sse";
           if (!cfg.apiKey) cfg.apiKey = "ollama-uncensored";
+          cfg.lastSyncStamp = parsed.updated_at || nowHM();
           saveCfg();
+
+          const h = await pingColabHealth(4000);
+          isColabOnline = h.ok;
+          lastHealthCheckAt = Date.now();
           syncHeader();
 
-          const stamp = parsed.updated_at || nowHM();
-          hdrSync.textContent = `• ${stamp}`;
-          btnSync.classList.add("sync-ok");
           btnSync.textContent = "🔄 ซิงค์";
-          updTrace(tr, `ซิงค์สำเร็จ: ${cfg.endpoint} (${cfg.model})`, "done");
-          if (!silent) setState("idle", `✅ ซิงค์ลิงก์ Colab ล่าสุดแล้ว (${stamp})`);
-          return true;
+          if (h.ok) {
+            btnSync.classList.add("sync-ok");
+            btnSync.classList.remove("sync-err");
+            updTrace(tr, `เชื่อมต่อ Colab สำเร็จ (Ping ${h.ms} ms)`, "done");
+            if (!silent) setState("idle", `✅ เชื่อมต่อ Colab ออนไลน์แล้ว (${cfg.lastSyncStamp} • ${h.ms} ms)`);
+            return true;
+          } else {
+            btnSync.classList.remove("sync-ok");
+            btnSync.classList.add("sync-err");
+            updTrace(tr, `ได้ลิงก์จาก Gist แล้ว แต่ Colab ไม่ตอบสนอง (เช็กว่ากดรัน Colab แล้ว)`, "err");
+            if (!silent) setState("idle", `⚠️ ได้ลิงก์แล้วแต่ Colab ไม่ตอบ — เปิดแท็บ Colab กดรันหรือปลุกแท็บสักครู่`);
+            return false;
+          }
         } catch (err) {
+          isColabOnline = false;
           btnSync.classList.remove("sync-ok");
+          btnSync.classList.add("sync-err");
           btnSync.textContent = "🔄 ซิงค์";
+          syncHeader();
           updTrace(tr, `ซิงค์ไม่สำเร็จ: ${err.message}`, "err");
           if (!silent) setState("idle", `ซิงค์ไม่สำเร็จ: ${err.message}`);
           return false;
         }
       }
+
+      async function handleAppResume() {
+        if (document.visibilityState === "hidden") return;
+        if (state === "listening" && !isRec) setState("idle", "กลับมาที่แอปแล้ว พร้อมรับคำสั่ง");
+        if (state === "speaking" && !isSpeakingQueue) setState("idle", "กลับมาที่แอปแล้ว พร้อมรับคำสั่ง");
+
+        if (cfg.engine === "openai_sse" && (Date.now() - lastHealthCheckAt > 8000)) {
+          lastHealthCheckAt = Date.now();
+          const h = await pingColabHealth(3000);
+          if (h.ok) {
+            isColabOnline = true;
+            btnSync.classList.add("sync-ok");
+            btnSync.classList.remove("sync-err");
+            syncHeader();
+            addTrace("Auto-Resume", `กลับมาที่แอป — Colab ยังออนไลน์อยู่ (${h.ms} ms)`, "done");
+          } else if (extractGistId(cfg.gistId)) {
+            addTrace("Auto-Resume", "ลิงก์เดิมหลุดหลังสลับแอป — กำลังดึงลิงก์ใหม่จาก Gist...", "run");
+            await syncFromGist(true);
+          }
+        }
+      }
+
+      document.addEventListener("visibilitychange", handleAppResume);
+      window.addEventListener("pageshow", handleAppResume);
+      window.addEventListener("online", () => { if (extractGistId(cfg.gistId)) syncFromGist(true); });
 
       function checkEnv() {
         const isFile = location.protocol === "file:";
@@ -745,12 +845,12 @@
       function setState(next, sub) {
         state = next;
         app.className = "app st-" + next;
-        topDot.className = "dot" + (next === "live" || next === "speaking" ? " live" : next === "listening" ? " rec" : "");
+        topDot.className = "dot" + (next === "live" || next === "speaking" ? " live" : next === "listening" ? " rec" : (!isColabOnline && cfg.engine === "openai_sse" && cfg.endpoint) ? " err" : "");
 
         const map = {
           idle: ["IDLE • พร้อมรับคำสั่ง", "🎙️", cfg.engine === "gemini_live" ? "🎙️ เชื่อม Live" : "🎙️ แตะเพื่อพูด"],
           listening: ["LISTENING • กำลังฟัง...", "🔴", "⏹ หยุดฟัง"],
-          thinking: ["STREAMING • กำลังตอบสด...", "⚡", "⏹ ยกเลิก"],
+          thinking: ["TURBO • กำลังตอบสด...", "⚡", "⏹ ยกเลิก"],
           speaking: ["SPEAKING • กำลังพูด...", "🔊", "⏹ แทรก / หยุด"],
           live: ["LIVE AUDIO • คุยสดสองทาง", "🟢", "⏹ วางสาย"]
         };
@@ -762,21 +862,34 @@
         if (sub !== undefined) subtitle.textContent = sub;
       }
 
-      // ===== UNLOCK iOS SAFARI AUDIO ON USER TAP =====
       function unlockAudio() {
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!playbackCtx && AC) playbackCtx = new AC();
-          if (playbackCtx && playbackCtx.state === "suspended") playbackCtx.resume();
+          if (!audioUnlocked) {
+            player.muted = false;
+            player.volume = 1.0;
+            player.src = SILENT_WAV;
+            const p = player.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                player.pause();
+                player.currentTime = 0;
+                audioUnlocked = true;
+              }).catch(() => {});
+            } else {
+              audioUnlocked = true;
+            }
+          }
           if ("speechSynthesis" in window && !window.__novaSsuUnlocked) {
-            const u = new SpeechSynthesisUtterance("");
+            const u = new SpeechSynthesisUtterance(" ");
             u.volume = 0;
             speechSynthesis.speak(u);
-            speechSynthesis.cancel();
             window.__novaSsuUnlocked = true;
           }
         } catch {}
       }
+
+      document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
+      document.addEventListener("click", unlockAudio, { once: true, passive: true });
 
       function addTrace(title, detail, st = "done") {
         const ts = new Date().toLocaleTimeString("th-TH", { hour12: false });
@@ -857,7 +970,7 @@
         if (!cfg.history.length) {
           const w = document.createElement("div");
           w.className = "msg agent";
-          w.innerHTML = `สวัสดีครับ ผมคือ <strong>${esc(cfg.name)} V4.1</strong> ระบบเสียงผู้ชาย + ซิงค์ Colab อัตโนมัติ + ค้นเว็บสดพร้อมใช้งานแล้วครับ\n\n• แตะ <strong>⚙️ ตั้งค่า</strong> เพื่อใส่รหัส GitHub Gist ครั้งเดียว\n• เปิดปุ่ม <strong>🌐 เว็บ</strong> ด้านล่างเมื่ออยากให้ผมค้นข่าวหรือข้อมูลล่าสุดจากอินเทอร์เน็ต`;
+          w.innerHTML = `สวัสดีครับ ผมคือ <strong>${esc(cfg.name)} Live V5.0</strong> ผูก Gist Auto-Sync + เสียงผู้ชาย Neural + เปลี่ยนบุคลิกด่วนให้เรียบร้อยแล้วครับ\n\n• แตะ <strong>🔄 ซิงค์</strong> มุมขวาบน (หลังรัน Colab V4.3.3 เสร็จ)\n• แตะ <strong>🔊 เทสต์เสียงผู้ชาย</strong> เพื่อทดสอบลำโพงก่อนเริ่มคุย`;
           chatList.appendChild(w);
           return;
         }
@@ -898,19 +1011,25 @@
       }
 
       function syncHeader() {
-        hdrName.textContent = `${cfg.name} Live V4.1`;
+        hdrName.textContent = `${cfg.name} Live V5.0`;
         const hasKey = cfg.apiKey.trim().length > 3;
         if (cfg.engine === "gemini_live" && hasKey) {
           hdrMode.textContent = "Live Audio"; hdrMode.className = "badge ws";
         } else if (cfg.engine === "openai_sse" && cfg.endpoint.trim()) {
-          hdrMode.textContent = cfg.endpoint.includes("trycloudflare") ? "Colab AI" : "Cloud AI";
-          hdrMode.className = "badge ws";
+          if (isColabOnline || !cfg.endpoint.includes("trycloudflare")) {
+            hdrMode.textContent = cfg.endpoint.includes("trycloudflare") ? "Colab Online" : "Cloud AI";
+            hdrMode.className = "badge ws";
+          } else {
+            hdrMode.textContent = "Colab รอซิงค์";
+            hdrMode.className = "badge warn";
+          }
         } else if (cfg.engine === "gemini_sse" && hasKey) {
           hdrMode.textContent = "Gemini Stream"; hdrMode.className = "badge sse";
         } else {
           hdrMode.textContent = "Local Mode"; hdrMode.className = "badge";
         }
-        hdrVoiceTag.textContent = cfg.ttsEngine === "colab_neural" ? "🎙️ Neural ชาย" : "📱 iOS Voice";
+        hdrVoiceTag.textContent = cfg.ttsEngine === "colab_neural" ? "🎙️ Neural ชาย" : "⚡ iOS 0ms";
+        hdrSync.textContent = cfg.lastSyncStamp ? `• ${cfg.lastSyncStamp}` : "";
         btnWeb.classList.toggle("web-on", !!cfg.webSearch);
         btnWeb.textContent = cfg.webSearch ? "🌐 เว็บ: เปิด" : "🌐 เว็บ: ปิด";
         btnLoop.classList.toggle("on", !!cfg.loop);
@@ -919,7 +1038,6 @@
         if (state === "idle") setState("idle");
       }
 
-      // ===== NEURAL MALE VOICE (COLAB EDGE-TTS) + iOS FALLBACK =====
       function stripThinkAndTags(s) {
         return s
           .replace(/<think>[\s\S]*?<\/think>/gi, "")
@@ -948,58 +1066,44 @@
         return maleHit || langVoices[0] || vs[0];
       }
 
+      function releaseBlobUrl() {
+        if (currentBlobUrl) {
+          try { URL.revokeObjectURL(currentBlobUrl); } catch {}
+          currentBlobUrl = null;
+        }
+      }
+
       function stopAllSpeech() {
         ttsAbortGen++;
         speechQueue = [];
         isSpeakingQueue = false;
         streamDoneForTts = true;
-        if (activeAudioSrc) {
-          try { activeAudioSrc.stop(); } catch {}
-          activeAudioSrc = null;
-        }
+        try {
+          player.pause();
+          player.onended = null;
+          player.onerror = null;
+          releaseBlobUrl();
+        } catch {}
         if ("speechSynthesis" in window) {
           try { speechSynthesis.cancel(); } catch {}
         }
       }
 
-      function queueSpeechChunk(raw) {
-        if (!cfg.tts) return;
-        const c = cleanSpeech(raw);
-        if (!c) return;
-        speechQueue.push(c);
-        if (!isSpeakingQueue) pumpSpeechQueue(cfg.loop);
-      }
-
-      function playLocalUtterance(seg) {
-        return new Promise((resolve) => {
-          if (!("speechSynthesis" in window)) return resolve();
-          const u = new SpeechSynthesisUtterance(seg);
-          u.lang = cfg.lang;
-          u.rate = Number(cfg.rate) || 1.08;
-          u.pitch = Number(cfg.pitch) || 0.92;
-          const v = getIosVoice();
-          if (v) u.voice = v;
-          u.onstart = () => { energy = 0.85; };
-          u.onend = () => { energy = 0.2; resolve(); };
-          u.onerror = () => { energy = 0.2; resolve(); };
-          speechSynthesis.speak(u);
-        });
-      }
-
-      async function playColabNeuralTTS(seg, myGen) {
+      async function prefetchColabAudioBlob(seg, myGen) {
         const base = getColabBaseUrl();
-        if (!base || cfg.ttsEngine !== "colab_neural") {
-          return playLocalUtterance(seg);
-        }
+        if (!base || cfg.ttsEngine !== "colab_neural") return null;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 9000);
         try {
-          const ratePct = Math.round(((Number(cfg.rate) || 1.08) - 1) * 100);
+          const ratePct = Math.round(((Number(cfg.rate) || 1.10) - 1) * 100);
           const rateStr = (ratePct >= 0 ? "+" : "") + ratePct + "%";
           const pitchHz = Math.round(((Number(cfg.pitch) || 0.92) - 1) * 30);
           const pitchStr = (pitchHz >= 0 ? "+" : "") + pitchHz + "Hz";
 
           const res = await fetch(`${base}/api/tts`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            signal: ctrl.signal,
             body: JSON.stringify({
               text: seg,
               voice: cfg.neuralVoice || "th-TH-NiwatNeural",
@@ -1007,34 +1111,99 @@
               pitch: pitchStr
             })
           });
-          if (!res.ok || myGen !== ttsAbortGen) throw new Error("TTS HTTP " + res.status);
-          const arrBuf = await res.arrayBuffer();
-          if (myGen !== ttsAbortGen) return;
-
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!playbackCtx && AC) playbackCtx = new AC();
-          if (playbackCtx.state === "suspended") await playbackCtx.resume();
-          const audioBuf = await playbackCtx.decodeAudioData(arrBuf.slice(0));
-          if (myGen !== ttsAbortGen) return;
-
-          await new Promise((resolve) => {
-            const src = playbackCtx.createBufferSource();
-            src.buffer = audioBuf;
-            src.connect(playbackCtx.destination);
-            activeAudioSrc = src;
-            energy = 0.88;
-            src.onended = () => {
-              if (activeAudioSrc === src) activeAudioSrc = null;
-              energy = 0.2;
-              resolve();
-            };
-            src.start(0);
-          });
-        } catch {
-          if (myGen === ttsAbortGen) {
-            await playLocalUtterance(seg);
+          clearTimeout(timer);
+          if (!res.ok || myGen !== ttsAbortGen) {
+            addTrace("TTS Warning", `Colab TTS HTTP ${res.status} — สลับใช้เสียงในเครื่อง`, "err");
+            return null;
           }
+          const blob = await res.blob();
+          if (!blob || blob.size < 200) {
+            addTrace("TTS Warning", "ไฟล์เสียงจาก Colab ว่าง — สลับใช้เสียงในเครื่อง", "err");
+            return null;
+          }
+          return blob;
+        } catch (err) {
+          clearTimeout(timer);
+          if (myGen === ttsAbortGen) {
+            addTrace("TTS Fallback", `ดึงเสียง Neural ไม่สำเร็จ (${err.name}) — สลับใช้เสียงในเครื่อง`, "err");
+          }
+          return null;
         }
+      }
+
+      function queueSpeechChunk(raw) {
+        if (!cfg.tts) return;
+        const c = cleanSpeech(raw);
+        if (!c) return;
+        const myGen = ttsAbortGen;
+        const blobPromise = (cfg.ttsEngine === "colab_neural" && getColabBaseUrl())
+          ? prefetchColabAudioBlob(c, myGen)
+          : Promise.resolve(null);
+        speechQueue.push({ text: c, blobPromise });
+        if (!isSpeakingQueue) pumpSpeechQueue(cfg.loop);
+      }
+
+      function playLocalUtterance(seg, myGen) {
+        return new Promise((resolve) => {
+          if (!("speechSynthesis" in window) || myGen !== ttsAbortGen) return resolve();
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guard);
+            energy = 0.2;
+            resolve();
+          };
+          const guard = setTimeout(done, Math.max(5000, seg.length * 140));
+
+          const u = new SpeechSynthesisUtterance(seg);
+          u.lang = cfg.lang;
+          u.rate = Number(cfg.rate) || 1.10;
+          u.pitch = Number(cfg.pitch) || 0.92;
+          const v = getIosVoice();
+          if (v) u.voice = v;
+          u.onstart = () => { energy = 0.85; };
+          u.onend = done;
+          u.onerror = done;
+          try { speechSynthesis.speak(u); } catch { done(); }
+        });
+      }
+
+      function playAudioBlob(blob, myGen) {
+        return new Promise((resolve) => {
+          if (!blob || myGen !== ttsAbortGen) return resolve(false);
+          releaseBlobUrl();
+          const url = URL.createObjectURL(blob);
+          currentBlobUrl = url;
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guard);
+            player.onended = null;
+            player.onerror = null;
+            energy = 0.2;
+            releaseBlobUrl();
+            resolve(ok);
+          };
+          const guard = setTimeout(() => finish(true), 25000);
+
+          player.muted = false;
+          player.volume = 1.0;
+          player.src = url;
+          player.onended = () => finish(true);
+          player.onerror = () => finish(false);
+
+          const p = player.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => { energy = 0.88; }).catch((err) => {
+              addTrace("Audio Play Blocked", `Safari บล็อกการเล่นเสียง (${err.name}) — สลับใช้เสียงในเครื่อง`, "err");
+              finish(false);
+            });
+          } else {
+            energy = 0.88;
+          }
+        });
       }
 
       async function pumpSpeechQueue(autoLoop) {
@@ -1043,9 +1212,14 @@
         const myGen = ttsAbortGen;
 
         while (speechQueue.length && myGen === ttsAbortGen) {
-          const seg = speechQueue.shift();
-          if (state !== "live") setState("speaking", seg.slice(0, 95) + (seg.length > 95 ? "..." : ""));
-          await playColabNeuralTTS(seg, myGen);
+          const item = speechQueue.shift();
+          if (state !== "live") setState("speaking", item.text.slice(0, 95) + (item.text.length > 95 ? "..." : ""));
+          const blob = await item.blobPromise;
+          if (myGen !== ttsAbortGen) break;
+          const played = await playAudioBlob(blob, myGen);
+          if (!played && myGen === ttsAbortGen) {
+            await playLocalUtterance(item.text, myGen);
+          }
         }
 
         if (myGen !== ttsAbortGen) return;
@@ -1053,21 +1227,29 @@
 
         if (streamDoneForTts && state === "speaking") {
           if (autoLoop && cfg.loop && cfg.engine !== "gemini_live") {
-            setState("idle", "โหมดคุยต่อเนื่อง: เปิดไมค์อัตโนมัติ...");
-            setTimeout(() => { if (state === "idle") startSTT(); }, 350);
+            setState("idle", "โหมดคุยต่อเนื่อง: เปิดไมค์...");
+            setTimeout(() => { if (state === "idle") startSTT(true); }, 320);
           } else {
             setState("idle", "พร้อมรับคำสั่งถัดไป");
           }
         }
       }
 
-      // ===== SYSTEM CONTEXT BUILDER =====
+      async function runVoiceTest() {
+        unlockAudio();
+        stopAllSpeech();
+        modal.classList.remove("open");
+        const sample = `สวัสดีครับ ผมคือ ${cfg.name} เวอร์ชัน 5 ระบบเสียงผู้ชายพร้อมใช้งานแล้วครับ`;
+        addTrace("Voice Test", `ทดสอบเสียงโหมด: ${cfg.ttsEngine} (${cfg.ttsEngine === "colab_neural" ? cfg.neuralVoice : "iOS Local"})`, "done");
+        streamDoneForTts = true;
+        queueSpeechChunk(sample);
+      }
+
       function buildSystemPrompt() {
-        const now = new Date().toLocaleString("th-TH", { dateStyle: "full", timeStyle: "short" });
-        const mems = cfg.memory.length ? cfg.memory.slice(0, 12).map(m => `- ${m.text}`).join("\n") : "- ยังไม่มี";
-        const tks = cfg.tasks.length ? cfg.tasks.slice(0, 8).map(t => `- [${t.done ? "เสร็จ" : "ค้าง"}] ${t.text}`).join("\n") : "- ยังไม่มี";
-        const noThinkSuffix = (cfg.noThink && cfg.engine === "openai_sse") ? "\n/no_think" : "";
-        return `${cfg.prompt}\n\n[บริบทในเครื่องของผู้ใช้]\nเวลาปัจจุบัน: ${now}\nความจำระยะยาวของผู้ใช้:\n${mems}\nงาน/โน้ตปัจจุบัน:\n${tks}${noThinkSuffix}`;
+        const now = new Date().toLocaleString("th-TH", { dateStyle: "full", timeStyle: "medium" });
+        const mems = cfg.memory.length ? cfg.memory.slice(0, 10).map(m => `- ${m.text}`).join("\n") : "- ยังไม่มี";
+        const tks = cfg.tasks.length ? cfg.tasks.slice(0, 6).map(t => `- [${t.done ? "เสร็จ" : "ค้าง"}] ${t.text}`).join("\n") : "- ยังไม่มี";
+        return `${cfg.prompt}\n\n[ข้อมูลเวลาปัจจุบันของเครื่องผู้ใช้]\n${now}\nความจำระยะยาว:\n${mems}\nงาน/โน้ต:\n${tks}`;
       }
 
       function evalMath(t) {
@@ -1082,6 +1264,14 @@
         } catch { return null; }
       }
 
+      function tryInstantLocalTool(t) {
+        if (/^(?:ตอนนี้กี่โมง|กี่โมงแล้ว|เวลาเท่าไหร่|วันนี้วันที่เท่าไหร่|what time is it)/i.test(t.trim())) {
+          const d = new Date();
+          return `ตอนนี้เวลา ${d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น. วัน${d.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}ครับ`;
+        }
+        return null;
+      }
+
       function runLocal(t) {
         const mMem = t.match(/^(?:จำไว้ว่า|จำว่า|บันทึกความจำ|remember)\s*[:\-]?\s*(.+)$/i);
         if (mMem) return `รับทราบครับ ผมบันทึกไว้ในความจำเครื่องเรียบร้อยแล้ว [REMEMBER: ${mMem[1].trim()}]`;
@@ -1089,24 +1279,23 @@
         if (mTask) return `จดงาน "${mTask[1].trim()}" ลงบอร์ดเรียบร้อยแล้วครับ [ADD_TASK: ${mTask[1].trim()}]`;
         const mSc = t.match(/^(?:รันชอร์ตคัต|เปิดชอร์ตคัต|run shortcut)\s*[:\-]?\s*(.+)$/i);
         if (mSc) return `เตรียมคำสั่งเปิดชอร์ตคัต ${mSc[1].trim()} ให้แล้วครับ [RUN_SHORTCUT: ${mSc[1].trim()}]`;
-        if (/(กี่โมง|เวลา|วันที่|time)/i.test(t)) {
-          const d = new Date();
-          return `ตอนนี้เวลา ${d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น. วัน${d.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}ครับ`;
-        }
+        const inst = tryInstantLocalTool(t);
+        if (inst) return inst;
         const calc = evalMath(t);
         if (calc) return `คำนวณ ${calc.e} ได้เท่ากับ ${calc.v.toLocaleString()} ครับ`;
-        return `คุณพูดว่า "${t}" — ตอนนี้อยู่ในโหมดออฟไลน์ครับ กด ⚙️ ตั้งค่า เพื่อใส่รหัส GitHub Gist ซิงค์กับ Colab ได้เลยครับ`;
+        return `คุณพูดว่า "${t}" — ตอนนี้อยู่ในโหมดออฟไลน์ครับ กดปุ่ม 🔄 ซิงค์ เพื่อเชื่อมต่อ Colab ได้เลยครับ`;
       }
 
-      // ===== FAST STREAMING ENGINE =====
       async function streamReply(userText, imgDataUrl, onCleanUpdate) {
         const model = cfg.model.trim() || "huihui_ai/qwen3-abliterated:8b";
         const sys = buildSystemPrompt();
+        if (currentAbortCtrl) { try { currentAbortCtrl.abort(); } catch {} }
+        currentAbortCtrl = new AbortController();
         let res;
 
         if (cfg.engine === "gemini_sse") {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cfg.apiKey.trim())}`;
-          const contents = cfg.history.slice(-11, -2).map(m => ({
+          const contents = cfg.history.slice(-9, -2).map(m => ({
             role: m.role === "user" ? "user" : "model",
             parts: [{ text: m.text }]
           }));
@@ -1119,19 +1308,22 @@
           contents.push({ role: "user", parts: userParts });
           res = await fetch(url, {
             method: "POST",
+            signal: currentAbortCtrl.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sys }] },
               contents,
-              generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
+              generationConfig: { temperature: 0.7, maxOutputTokens: 400 }
             })
           });
         } else {
-          const url = cfg.endpoint.trim();
-          if (!url) throw new Error("ยังไม่มี Endpoint URL — กดปุ่ม 🔄 ซิงค์ หรือใส่รหัส Gist ในตั้งค่า");
+          let url = cfg.endpoint.trim();
+          if (!url) throw new Error("ยังไม่มี Endpoint URL — กดปุ่ม 🔄 ซิงค์");
+          const isColab = url.includes("trycloudflare.com") || url.includes("localhost") || url.includes("127.0.0.1");
+
           const messages = [
             { role: "system", content: sys },
-            ...cfg.history.slice(-11, -2).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+            ...cfg.history.slice(-9, -2).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
           ];
           if (imgDataUrl) {
             messages.push({
@@ -1144,16 +1336,32 @@
           } else {
             messages.push({ role: "user", content: userText });
           }
-          const headers = {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${cfg.apiKey.trim() || "ollama-uncensored"}`
-          };
-          if (cfg.webSearch) headers["X-Web-Search"] = "1";
-          res = await fetch(url, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ model, messages, stream: true, temperature: 0.7 })
-          });
+
+          if (isColab) {
+            res = await fetch(url, {
+              method: "POST",
+              signal: currentAbortCtrl.signal,
+              headers: { "Content-Type": "text/plain;charset=UTF-8" },
+              body: JSON.stringify({
+                model,
+                messages,
+                stream: true,
+                temperature: 0.7,
+                no_think: cfg.noThink !== false,
+                web_search: !!cfg.webSearch
+              })
+            });
+          } else {
+            res = await fetch(url, {
+              method: "POST",
+              signal: currentAbortCtrl.signal,
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${cfg.apiKey.trim()}`
+              },
+              body: JSON.stringify({ model, messages, stream: true, temperature: 0.7 })
+            });
+          }
         }
 
         if (!res.ok) {
@@ -1223,6 +1431,8 @@
       }
 
       async function processTurn(rawText, src = "voice", retriedAfterSync = false, carriedImg = null) {
+        if (rawText === "__TEST_VOICE__") return runVoiceTest();
+
         const text = rawText.trim();
         const imgToUse = carriedImg !== null ? carriedImg : pendingImageDataUrl;
         if (!text && !imgToUse) return;
@@ -1251,15 +1461,29 @@
         const agentMsg = cfg.history[cfg.history.length - 1];
 
         addTrace(src === "voice" ? "1. Voice Input" : "1. Text Input", text + (imgToUse ? " [+รูปภาพ]" : "") + (cfg.webSearch ? " [+ค้นเว็บ]" : ""), "done");
-        setState("thinking", cfg.webSearch ? "🌐 กำลังค้นหาข้อมูลสดและตอบกลับ..." : "⚡ กำลังรับสตรีมคำตอบ...");
+
+        const instantClock = !imgToUse ? tryInstantLocalTool(text) : null;
+        if (instantClock) {
+          const ms = Math.round(performance.now() - t0);
+          latencyPill.textContent = `TTFB: ${ms} ms`;
+          agentMsg.text = instantClock;
+          saveCfg(); renderChat();
+          queueSpeechChunk(instantClock);
+          streamDoneForTts = true;
+          if (!cfg.tts) setState("idle", "พร้อมรับคำสั่งถัดไป");
+          return;
+        }
+
+        setState("thinking", cfg.webSearch ? "🌐 กำลังค้นข้อมูลสดและตอบทันที..." : "⚡ กำลังสตรีมคำตอบ...");
 
         const canStream = (cfg.engine === "gemini_sse" && cfg.apiKey.trim().length > 5) ||
                           (cfg.engine === "openai_sse" && cfg.endpoint.trim().length > 5);
-        const tr = addTrace("2. Realtime Stream", canStream ? `${cfg.engine} (${cfg.model})` : "Local Engine", "run");
+        const tr = addTrace("2. Turbo Stream", canStream ? `${cfg.engine} (${cfg.model})` : "Local Engine", "run");
 
         let fullRaw = "";
         let speakBuf = "";
         let firstTokenMs = null;
+        let firstChunkSent = false;
 
         try {
           if (canStream) {
@@ -1267,7 +1491,9 @@
               if (visibleSoFar && firstTokenMs === null) {
                 firstTokenMs = Math.round(performance.now() - t0);
                 latencyPill.textContent = `TTFB: ${firstTokenMs} ms`;
-                updTrace(tr, `First token in ${firstTokenMs} ms — กำลังพูดตอบสด...`, "run");
+                isColabOnline = true;
+                syncHeader();
+                updTrace(tr, `First token ${firstTokenMs} ms — กำลังพูดตอบสด...`, "run");
               }
               agentMsg.text = visibleSoFar || "…";
               renderChat();
@@ -1275,15 +1501,19 @@
               if (delta) {
                 speakBuf += delta;
                 if (!speakBuf.includes("[")) {
-                  const boundary = speakBuf.match(/^([\s\S]+?(?:[\.\!\?\n]|ครับ|ค่ะ|นะ))(\s+|$)/);
-                  if (boundary && boundary[1].length >= 24) {
+                  const minLen = firstChunkSent ? 28 : 14;
+                  const maxLen = firstChunkSent ? 120 : 58;
+                  const boundary = speakBuf.match(/^([\s\S]+?(?:[\.\!\?\n,]|ครับ|ค่ะ|นะ))(\s+|$)/);
+                  if (boundary && boundary[1].length >= minLen) {
                     queueSpeechChunk(boundary[1]);
                     speakBuf = speakBuf.slice(boundary[0].length);
-                  } else if (speakBuf.length >= 130) {
+                    firstChunkSent = true;
+                  } else if (speakBuf.length >= maxLen) {
                     const sp = speakBuf.lastIndexOf(" ");
-                    const cut = sp > 40 ? sp : speakBuf.length;
+                    const cut = sp > 18 ? sp : speakBuf.length;
                     queueSpeechChunk(speakBuf.slice(0, cut));
                     speakBuf = speakBuf.slice(cut);
+                    firstChunkSent = true;
                   }
                 }
               }
@@ -1292,7 +1522,7 @@
             const totalMs = Math.round(performance.now() - t0);
             updTrace(tr, `TTFB ${firstTokenMs ?? totalMs} ms • เสร็จทั้งหมด ${totalMs} ms`, "done");
           } else {
-            await new Promise(r => setTimeout(r, 140));
+            await new Promise(r => setTimeout(r, 120));
             fullRaw = runLocal(text);
             const ms = Math.round(performance.now() - t0);
             latencyPill.textContent = `TTFB: ${ms} ms`;
@@ -1300,13 +1530,20 @@
             queueSpeechChunk(fullRaw);
           }
         } catch (err) {
+          if (err.name === "AbortError") {
+            updTrace(tr, "ยกเลิกคำขอแล้ว", "done");
+            setState("idle", "ยกเลิกคำสั่งแล้ว");
+            return;
+          }
+          isColabOnline = false;
+          syncHeader();
           updTrace(tr, `Error: ${err.message}`, "err");
           if (!retriedAfterSync && cfg.engine === "openai_sse" && extractGistId(cfg.gistId)) {
-            setState("thinking", "ลิงก์เดิมหมดอายุ กำลังซิงค์ลิงก์ Colab ใหม่จาก Gist...");
+            setState("thinking", "กำลังซิงค์ลิงก์ Colab ใหม่จาก Gist แล้วลองส่งอีกครั้ง...");
             const ok = await syncFromGist(true);
             if (ok) return processTurn(text, src, true, imgToUse);
           }
-          fullRaw = `เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (${err.message}) กรุณาเช็กว่าหน้า Google Colab ยังเปิดทำงานอยู่ แล้วกดปุ่ม 🔄 ซิงค์ ด้านบนครับ`;
+          fullRaw = `เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (${err.message}) กรุณาเช็กว่าหน้า Google Colab รันอยู่แล้วแตะปุ่ม 🔄 ซิงค์ ด้านบนครับ`;
           queueSpeechChunk(fullRaw);
         }
 
@@ -1321,7 +1558,6 @@
         }
       }
 
-      // ===== IMAGE COMPRESSION FOR FAST iPHONE UPLOAD =====
       function clearPendingImage() {
         pendingImageDataUrl = null;
         $("imgBar").classList.remove("show");
@@ -1353,7 +1589,6 @@
         });
       }
 
-      // ===== GEMINI LIVE AUDIO WEBSOCKET =====
       function floatToInt16PCM(float32, srcRate, dstRate = 16000) {
         const ratio = srcRate / dstRate;
         const outLen = Math.floor(float32.length / ratio);
@@ -1515,9 +1750,9 @@
         if (state === "live") setState("idle", "วางสาย Live Audio แล้ว");
       }
 
-      // ===== iOS SAFARI STT =====
-      function startSTT() {
-        unlockAudio();
+      function startSTT(isAuto = false) {
+        lastMicWasAuto = isAuto;
+        if (!isAuto) unlockAudio();
         stopAllSpeech();
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { setState("idle", "กรุณาเปิดใน Safari หรือพิมพ์ข้อความด้านล่าง"); return; }
@@ -1543,7 +1778,13 @@
           };
           recognition.onerror = (e) => {
             isRec = false;
-            setState("idle", e.error === "not-allowed" ? "กรุณาอนุญาตสิทธิ์ไมโครโฟนให้ Safari" : "ไม่ได้ยินเสียง แตะไมค์ลองใหม่ครับ");
+            if ((e.error === "not-allowed" || e.error === "service-not-allowed") && lastMicWasAuto) {
+              setState("idle", "พร้อมฟังรอบถัดไป — แตะปุ่มไมค์เพื่อพูดต่อ");
+            } else if (e.error === "not-allowed") {
+              setState("idle", "กรุณาอนุญาตไมโครโฟนที่ไอคอนมุมซ้ายล่าง Safari → Website Settings");
+            } else {
+              setState("idle", "ไม่ได้ยินเสียง แตะไมค์ลองใหม่ครับ");
+            }
           };
           recognition.onend = () => {
             isRec = false;
@@ -1553,7 +1794,8 @@
           };
           recognition.start();
         } catch (err) {
-          isRec = false; setState("idle", "เปิดไมค์ไม่ได้: " + err.message);
+          isRec = false;
+          setState("idle", isAuto ? "แตะปุ่มไมค์เพื่อพูดต่อครับ" : "เปิดไมค์ไม่ได้: " + err.message);
         }
       }
 
@@ -1569,16 +1811,21 @@
           else startLiveSession();
           return;
         }
+        if (state === "thinking") {
+          if (currentAbortCtrl) { try { currentAbortCtrl.abort(); } catch {} }
+          stopAllSpeech();
+          setState("idle", "ยกเลิกแล้ว แตะเพื่อพูดใหม่");
+          return;
+        }
         if (state === "listening") stopSTT();
         else if (state === "speaking") { stopAllSpeech(); setState("idle", "หยุดเสียงพูดแล้ว แตะอีกครั้งเพื่อพูด"); }
-        else if (state === "idle") startSTT();
+        else if (state === "idle") startSTT(false);
       }
 
       function nowHM() {
         return new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
       }
 
-      // ===== VISUALIZER =====
       const canvas = $("wave"), ctx = canvas.getContext("2d");
       let ph = 0;
       function resize() {
@@ -1614,7 +1861,6 @@
         requestAnimationFrame(draw);
       }
 
-      // ===== SETTINGS & BACKUP UI =====
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
         const sel = $("fVoice");
@@ -1642,7 +1888,7 @@
       }
 
       function openSettings() {
-        $("fGist").value = cfg.gistId || "";
+        $("fGist").value = cfg.gistId || DEFAULT_GIST;
         $("fTtsEngine").value = cfg.ttsEngine || "colab_neural";
         $("fNeuralVoice").value = cfg.neuralVoice || "th-TH-NiwatNeural";
         $("fEngine").value = cfg.engine;
@@ -1664,7 +1910,6 @@
         modal.classList.add("open");
       }
 
-      // Bindings
       document.querySelectorAll(".tab").forEach(b => {
         b.onclick = () => {
           document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
@@ -1678,12 +1923,29 @@
         c.onclick = () => { unlockAudio(); processTurn(c.dataset.q, "text"); };
       });
 
+      document.querySelectorAll(".p-btn").forEach(b => {
+        b.onclick = () => {
+          const p = PRESETS[b.dataset.preset];
+          if (p) $("fPrompt").value = p;
+        };
+      });
+
       btnMic.onclick = onPrimaryTap;
       $("orbTap").onclick = onPrimaryTap;
       btnSync.onclick = () => { unlockAudio(); syncFromGist(false); };
       btnWeb.onclick = () => { cfg.webSearch = !cfg.webSearch; saveCfg(); syncHeader(); };
       btnLoop.onclick = () => { cfg.loop = !cfg.loop; saveCfg(); syncHeader(); };
-      btnTts.onclick = () => { cfg.tts = !cfg.tts; if (!cfg.tts) stopAllSpeech(); saveCfg(); syncHeader(); };
+      btnTts.onclick = () => { unlockAudio(); cfg.tts = !cfg.tts; if (!cfg.tts) stopAllSpeech(); saveCfg(); syncHeader(); };
+      $("btnTestVoice").onclick = () => {
+        cfg.ttsEngine = $("fTtsEngine").value;
+        cfg.neuralVoice = $("fNeuralVoice").value;
+        cfg.voiceURI = $("fVoice").value;
+        cfg.rate = parseFloat($("fRate").value) || 1.10;
+        cfg.pitch = parseFloat($("fPitch").value) || 0.92;
+        cfg.tts = true;
+        saveCfg(); syncHeader();
+        runVoiceTest();
+      };
 
       $("btnCam").onclick = () => $("imgInput").click();
       $("btnClrImg").onclick = clearPendingImage;
@@ -1746,7 +2008,7 @@
       $("btnSave").onclick = async () => {
         unlockAudio();
         stopLiveSession();
-        cfg.gistId = $("fGist").value.trim();
+        cfg.gistId = $("fGist").value.trim() || DEFAULT_GIST;
         cfg.ttsEngine = $("fTtsEngine").value;
         cfg.neuralVoice = $("fNeuralVoice").value;
         cfg.engine = $("fEngine").value;
@@ -1757,10 +2019,10 @@
         cfg.wsVer = $("fWsVer").value;
         cfg.liveVoice = $("fLiveVoice").value;
         cfg.name = $("fName").value.trim() || "NOVA";
-        cfg.prompt = $("fPrompt").value.trim() || DEFAULT_PROMPT;
+        cfg.prompt = $("fPrompt").value.trim() || PRESETS.direct;
         cfg.lang = $("fLang").value;
         cfg.voiceURI = $("fVoice").value;
-        cfg.rate = parseFloat($("fRate").value) || 1.08;
+        cfg.rate = parseFloat($("fRate").value) || 1.10;
         cfg.pitch = parseFloat($("fPitch").value) || 0.92;
         saveCfg(); syncHeader(); renderChat();
         modal.classList.remove("open");
@@ -1772,7 +2034,6 @@
       if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
       window.addEventListener("resize", resize);
 
-      // Init
       checkEnv(); syncHeader(); renderChat(); renderMemory(); renderTasks(); renderTraces(); loadVoices(); resize(); draw();
       if (extractGistId(cfg.gistId)) {
         syncFromGist(true);
